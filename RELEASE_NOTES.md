@@ -1,5 +1,21 @@
 ﻿# 🚀 Taskly — Release Notes
 
+## Novità della Versione 1.2.0 (Minor)
+
+### 📈 Visite della Vetrina Online con Grafico (7 / 30 giorni)
+- **Contatore e grafico interattivo delle visite** nella sezione Marketing: vedi quante persone aprono il tuo sito e la pagina richiesta intervento (oggi, ieri, ultimi 7 e 30 giorni, bot esclusi).
+
+### 📣 Nuova Cabina Marketing, Compleanni & Premi 1-Click
+- **Compleanni in arrivo**: vedi subito chi compie gli anni oggi e nei prossimi 7, 30 o 60 giorni, crei con un clic un buono sconto/regalo dedicato e invii gli auguri su WhatsApp o Email.
+- **Clienti quasi a premio & richiami stagionali**: avvisi chi è vicino a un premio fedeltà e ricontatti con un clic i clienti che non richiedono controlli o manutenzioni da oltre 45 giorni.
+- **Clienti abituali & controllo rubrica**: invii avvisi stagionali (es. revisione caldaia/clima) personalizzati col nome del cliente.
+
+### 🎨 Studio Grafico AI per le tue promozioni
+- **Volantino completo da una tua frase**: descrivi l'offerta o il check-up stagionale e l'intelligenza artificiale prepara titoli, sigillo prezzo, stile, colori, foto di sfondo su misura e didascalia WhatsApp pronta.
+- **Scarica o stampa subito**: esporta l'immagine HD per WhatsApp e social, oppure stampa il volantino A4 con logo e QR.
+
+---
+
 ## Novità della Versione 1.1.7 (Hotfix / Patch di sicurezza)
 
 ### 🔒 Aggiornamento di Sicurezza
