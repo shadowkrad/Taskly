@@ -13,6 +13,7 @@
 ### 🎨 Studio Grafico AI per le tue promozioni
 - **Volantino completo da una tua frase**: descrivi l'offerta o il check-up stagionale e l'intelligenza artificiale prepara titoli, sigillo prezzo, stile, colori, foto di sfondo su misura e didascalia WhatsApp pronta.
 - **Scarica o stampa subito**: esporta l'immagine HD per WhatsApp e social, oppure stampa il volantino A4 con logo e QR.
+- **⚡ Lampi Taaaac inclusi ogni mese**: hai 12 Lampi mensili inclusi per creare sfondi fotografici AI (i ritocchi a testi e colori sono sempre illimitati e gratuiti) e puoi richiedere una ricarica extra con un clic.
 
 ---
 
