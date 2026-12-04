@@ -6,6 +6,12 @@ import { assicuraTokenTessera, leggiRegole } from "@/lib/fidelity";
 import { emettiBuono, TipoValore } from "@/lib/buoni";
 import { normalizePhone, numeroPerWhatsApp, puoRicevereMessaggi } from "@/lib/phone";
 
+// Caricare punti in cassa o per un appuntamento/ordine conta come visita: i giorni di assenza
+// partono dal piu' recente tra l'ultima visita e l'ultimo carico punti.
+const ORIGINI_VISITA = ["SPESA", "APPUNTAMENTO", "MANUALE"];
+const piuRecente = (a: Date | null | undefined, b: Date | null | undefined): Date | null =>
+  !a ? b ?? null : !b ? a : new Date(a).getTime() >= new Date(b).getTime() ? a : b;
+
 export const dynamic = "force-dynamic";
 
 const MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -33,6 +39,9 @@ export async function GET(req: NextRequest) {
     leggiRegole(),
     prisma.customer.findMany({
       where: { NOT: { phone: { startsWith: "CANCELLATO" } } },
+      include: {
+        pointsMovements: { where: { tipo: "ACCREDITO", origine: { in: ORIGINI_VISITA } }, select: { createdAt: true }, orderBy: { createdAt: "desc" }, take: 1 },
+      },
       orderBy: { name: "asc" },
     }),
     prisma.serviceRequest.findMany({
@@ -75,7 +84,7 @@ export async function GET(req: NextRequest) {
     const waNumero = okWa ? numeroPerWhatsApp(c.phone) : "";
     const infoSr = statsInterventi.get(normalizePhone(c.phone));
     const visite = infoSr?.count ?? 0;
-    const ultimaData = infoSr?.lastDate ?? null;
+    const ultimaData = piuRecente(infoSr?.lastDate, c.pointsMovements[0]?.createdAt);
     const isVip = visite >= 4 || c.loyaltyPoints >= 100;
 
     if (okWa) conCellulare++;
