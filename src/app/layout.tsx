@@ -41,6 +41,8 @@ export const viewport = {
   themeColor: '#4f46e5',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover' as const,
+  interactiveWidget: 'resizes-content' as const,
 };
 
 export default async function RootLayout({
