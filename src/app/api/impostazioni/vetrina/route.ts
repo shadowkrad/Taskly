@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { prisma, ensureDatabaseSchema } from "@/lib/prisma";
 import { parseShowcaseConfig, ShowcaseConfig, DEFAULT_TASKLY_SHOWCASE_CONFIG } from "@/lib/showcase-defaults";
 import { applicaAnagrafica, caricaVetrinaUnificata } from "@/lib/anagrafica-attivita";
@@ -39,6 +40,9 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   try {
     await ensureDatabaseSchema();
     const body: ShowcaseConfig = await req.json();
