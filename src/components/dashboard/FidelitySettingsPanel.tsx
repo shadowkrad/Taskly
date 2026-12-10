@@ -114,9 +114,6 @@ export default function FidelitySettingsPanel({ data, onChange }: { data: Fideli
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-bold text-neutral-900 dark:text-white">Taaaac Fidelity & Fedeltà Clienti</h3>
-                <span className="px-2 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300">
-                  Novità v1.1.0
-                </span>
               </div>
               <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
                 Fidelizza i clienti privati e gli amministratori di condominio con punti automatici su manutenzioni e interventi tecnici. Notifiche saldo direttamente su Telegram o WhatsApp.
