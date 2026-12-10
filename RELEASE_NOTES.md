@@ -2,6 +2,9 @@
 
 ## Novità della Versione 1.2.2 (Patch) — in sviluppo
 
+### 🔒 Sicurezza: accessi riservati
+- Le impostazioni dell'attività, la vetrina e le email di prova ora richiedono di essere collegati: prima chiunque conoscesse l'indirizzo poteva modificarle.
+
 ### 🎯 Fedeltà: statistiche più precise
 - **Movimenti del mese**: i punti accreditati per errore e poi stornati non vengono più contati.
 
