@@ -161,9 +161,6 @@ export default function RegisteredDevicesCard() {
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               Dispositivi PWA & Accesso Biometrico
-              <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                v1.0.2
-              </span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Accedi istantaneamente da smartphone o palmare tecnico con FaceID, impronta o PIN del dispositivo senza digitare la password.
