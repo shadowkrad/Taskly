@@ -1,5 +1,7 @@
 "use client";
 
+import { startAuthentication } from "@simplewebauthn/browser";
+
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -28,6 +30,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [richiediCodice, setRichiediCodice] = useState(false);
+  const [codice, setCodice] = useState("");
 
   // Credenziali Staff (PIN touch)
   const [pin, setPin] = useState("");
@@ -80,6 +84,22 @@ export default function LoginPage() {
     setPin((prev) => prev.slice(0, -1));
   };
 
+  /** Il titolare ha solo la passkey: la conferma avviene con il dispositivo (anche dal telefono). */
+  async function accediConPasskey() {
+    const optRes = await fetch("/api/auth/device/login-options", { method: "POST" });
+    const opzioni = await optRes.json();
+    if (!optRes.ok) throw new Error(opzioni.error || "Passkey non disponibile.");
+    const risposta = await startAuthentication({ optionsJSON: opzioni });
+    const verifica = await fetch("/api/auth/device/login-verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ response: risposta, expectedChallenge: opzioni.challenge }),
+    });
+    const esito = await verifica.json();
+    if (!verifica.ok) throw new Error(esito.error || "Verifica della passkey non riuscita.");
+    router.push("/admin");
+  }
+
   async function handleSubmit(e?: React.FormEvent) {
     if (e) e.preventDefault();
     setErrorMsg(null);
@@ -103,6 +123,7 @@ export default function LoginPage() {
       if (loginMode === "titolare") {
         payload.email = email.trim();
         payload.password = password;
+        if (richiediCodice) payload.codice = codice.trim();
       } else {
         payload.pin = pin;
       }
@@ -120,6 +141,19 @@ export default function LoginPage() {
           setLockoutRemaining(data.retryAfter);
         }
         throw new Error(data.error || "Credenziali non valide.");
+      }
+
+      if (data.mfaRequired) {
+        setRichiediCodice(true);
+        return;
+      }
+      if (data.passkeyRequired) {
+        await accediConPasskey();
+        return;
+      }
+      if (data.daConfigurare) {
+        window.location.href = "/configura-sicurezza";
+        return;
       }
 
       router.push("/admin");
@@ -307,6 +341,20 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
+
+              {richiediCodice && (
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Codice dell&apos;app (o di recupero)</label>
+                  <input
+                    autoFocus
+                    autoComplete="one-time-code"
+                    value={codice}
+                    onChange={(e) => setCodice(e.target.value)}
+                    placeholder="123456"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-lg font-bold tracking-widest text-slate-900 focus:outline-none focus:border-orange-500"
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"
