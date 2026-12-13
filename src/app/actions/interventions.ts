@@ -1,5 +1,6 @@
 'use server';
-import { registraCliente } from '@/lib/clienti-telefono';
+
+import { isAdminAuthenticated } from "@/lib/auth";import { registraCliente } from '@/lib/clienti-telefono';
 import { gestisciPuntiIntervento } from '@/lib/fidelity';
 
 import { revalidatePath } from 'next/cache';
@@ -108,6 +109,8 @@ export async function createServiceRequest(
 export async function updateServiceRequestStatus(
   rawData: UpdateStatusInput
 ): Promise<ActionResponse> {
+  // richiamabile da internet: il controllo va fatto qui dentro
+  if (!(await isAdminAuthenticated())) throw new Error("Accesso non autorizzato");
   try {
     const validated = updateStatusSchema.safeParse(rawData);
     if (!validated.success) {
@@ -172,6 +175,8 @@ export async function updateServiceRequestStatus(
 export async function createWorkReport(
   rawData: WorkReportInput
 ): Promise<ActionResponse<{ id: string }>> {
+  // richiamabile da internet: il controllo va fatto qui dentro
+  if (!(await isAdminAuthenticated())) throw new Error("Accesso non autorizzato");
   try {
     const validated = workReportSchema.safeParse(rawData);
     if (!validated.success) {
@@ -245,6 +250,8 @@ export async function createWorkReport(
  * Elimina una richiesta di intervento
  */
 export async function deleteServiceRequest(id: string): Promise<ActionResponse> {
+  // richiamabile da internet: il controllo va fatto qui dentro
+  if (!(await isAdminAuthenticated())) throw new Error("Accesso non autorizzato");
   try {
     await ensureDatabaseSchema();
     await prisma.serviceRequest.delete({
