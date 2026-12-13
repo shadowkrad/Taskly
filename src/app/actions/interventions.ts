@@ -1,5 +1,6 @@
 'use server';
 
+import { senzaTag } from "@/lib/testo-pubblico";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { puoOperare } from "@/lib/accesso";
 import { registraCliente } from '@/lib/clienti-telefono';
@@ -32,7 +33,7 @@ export async function createServiceRequest(
   rawData: ServiceRequestInput
 ): Promise<ActionResponse<{ id: string }>> {
   try {
-    const validated = serviceRequestSchema.safeParse(rawData);
+    const validated = serviceRequestSchema.safeParse(senzaTag(rawData));
     if (!validated.success) {
       return {
         success: false,

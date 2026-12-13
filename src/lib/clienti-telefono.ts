@@ -38,10 +38,8 @@ export async function registraCliente(opz: { nome: string; telefono: string; ema
   if (normalizePhone(telefono).length < 6) return;
   const trovato = await cercaClientePerTelefono(telefono);
   if (trovato) {
-    await prisma.customer.update({
-      where: { id: trovato.id },
-      data: { ...(opz.email ? { email: opz.email } : {}), ...(opz.indirizzo ? { address: opz.indirizzo } : {}) },
-    });
+    // dal sito chiunque può scrivere il numero di un altro: l'email non si tocca, l'indirizzo solo se mancava
+    if (opz.indirizzo) await prisma.customer.updateMany({ where: { id: trovato.id, address: null }, data: { address: opz.indirizzo } });
     return;
   }
   await prisma.customer.create({
