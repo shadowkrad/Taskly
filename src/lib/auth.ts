@@ -26,6 +26,8 @@ export const DEFAULT_ADMIN_CREDENTIALS = {
  * In produzione sui VPS (es. domini cliente o taskly.taaaac.eu), restituisce sempre false.
  */
 export function isDemoEnvironment(host?: string | null): boolean {
+  // sui server dei clienti IS_DEMO=false: nessun nome di sito può attivare la modalità demo
+  if (process.env.IS_DEMO === "false") return false;
   if (process.env.IS_DEMO === 'true' || process.env.NEXT_PUBLIC_IS_DEMO === 'true') {
     return true;
   }
