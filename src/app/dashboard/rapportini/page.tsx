@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { puoOperare } from "@/lib/accesso";
 import React from "react";
 import { getServiceRequests } from "@/lib/interventions";
 import { FileCheck2, Euro, CheckCircle2, User, Clock } from "lucide-react";
@@ -5,6 +7,7 @@ import { FileCheck2, Euro, CheckCircle2, User, Clock } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function RapportiniPage() {
+  if (!(await puoOperare())) redirect("/login");
   const interventions = await getServiceRequests();
   const reportedInterventions = interventions.filter(
     (i) => i.workReports && i.workReports.length > 0

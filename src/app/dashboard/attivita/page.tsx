@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { puoOperare } from "@/lib/accesso";
 import React from "react";
 import { getTasks, seedSampleTasksIfEmpty, TaskItem } from "@/lib/tasks";
 import { TaskDashboard } from "@/components/task-dashboard";
@@ -6,6 +8,7 @@ import { CheckSquare2 } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function AttivitaPage() {
+  if (!(await puoOperare())) redirect("/login");
   let tasks: TaskItem[] = [];
   try {
     await seedSampleTasksIfEmpty();

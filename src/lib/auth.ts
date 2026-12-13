@@ -243,6 +243,7 @@ export async function clearAdminSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(CONFIG_COOKIE_NAME);
   cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete("taskly_collab_session");
   cookieStore.delete(MAINTENANCE_COOKIE_NAME);
 }
 

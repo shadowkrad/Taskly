@@ -1,6 +1,8 @@
 'use server';
 
-import { isAdminAuthenticated } from "@/lib/auth";import { registraCliente } from '@/lib/clienti-telefono';
+import { isAdminAuthenticated } from "@/lib/auth";
+import { puoOperare } from "@/lib/accesso";
+import { registraCliente } from '@/lib/clienti-telefono';
 import { gestisciPuntiIntervento } from '@/lib/fidelity';
 
 import { revalidatePath } from 'next/cache';
@@ -110,7 +112,7 @@ export async function updateServiceRequestStatus(
   rawData: UpdateStatusInput
 ): Promise<ActionResponse> {
   // richiamabile da internet: il controllo va fatto qui dentro
-  if (!(await isAdminAuthenticated())) throw new Error("Accesso non autorizzato");
+  if (!(await puoOperare())) throw new Error("Accesso non autorizzato");
   try {
     const validated = updateStatusSchema.safeParse(rawData);
     if (!validated.success) {
@@ -176,7 +178,7 @@ export async function createWorkReport(
   rawData: WorkReportInput
 ): Promise<ActionResponse<{ id: string }>> {
   // richiamabile da internet: il controllo va fatto qui dentro
-  if (!(await isAdminAuthenticated())) throw new Error("Accesso non autorizzato");
+  if (!(await puoOperare())) throw new Error("Accesso non autorizzato");
   try {
     const validated = workReportSchema.safeParse(rawData);
     if (!validated.success) {
