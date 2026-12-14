@@ -200,7 +200,13 @@ export async function isAdminAuthenticated(): Promise<boolean> {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return false;
   const session = await verifySessionToken(token);
-  return Boolean(session);
+  if (!session) return false;
+  // questo file entra anche nel middleware, che non può aprire il database: il controllo sta nelle pagine e nelle API
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { sessioneNonRevocata } = await import("./revoca-sessioni");
+    return sessioneNonRevocata((session.exp || 0) - 7 * 24 * 60 * 60 * 1000);
+  }
+  return true;
 }
 
 /**
