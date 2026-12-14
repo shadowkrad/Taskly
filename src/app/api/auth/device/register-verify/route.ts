@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { verifyDeviceRegistration } from "@/lib/device-auth";
 import { getSession } from "@/app/actions/auth";
+import { puoConfigurareSicurezza } from "@/lib/secondo-fattore";
 
 export async function POST(request: Request) {
   try {
     const session = await getSession();
-    if (!session) {
+    if (!session && !(await puoConfigurareSicurezza())) {
       return NextResponse.json(
         { error: "Devi essere autenticato per registrare un dispositivo." },
         { status: 401 }

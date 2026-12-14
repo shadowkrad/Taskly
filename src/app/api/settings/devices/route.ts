@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/app/actions/auth";
+import { secondoFattoreObbligatorio, statoSecondoFattore } from "@/lib/secondo-fattore";
 
 /**
  * GET /api/settings/devices
@@ -49,6 +50,14 @@ export async function DELETE(request: Request) {
 
     if (!deviceId) {
       return NextResponse.json({ error: "ID dispositivo mancante" }, { status: 400 });
+    }
+
+    // l'ultimo secondo fattore del titolare non si toglie
+    if (secondoFattoreObbligatorio() && !(await statoSecondoFattore()).codice) {
+      const questo = await prisma.registeredDevice.findUnique({ where: { id: deviceId }, select: { status: true } });
+      if (questo?.status === "ACTIVE" && (await prisma.registeredDevice.count({ where: { status: "ACTIVE" } })) <= 1) {
+        return NextResponse.json({ error: "È l'unico secondo fattore rimasto: registra un altro dispositivo o attiva il codice dell'app prima di scollegarlo." }, { status: 409 });
+      }
     }
 
     if (action === "delete") {

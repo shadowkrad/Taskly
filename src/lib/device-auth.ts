@@ -79,7 +79,7 @@ export async function getDeviceRegistrationOptions(request: Request, userName: s
     })),
     authenticatorSelection: {
       residentKey: "preferred",
-      userVerification: "preferred",
+      userVerification: "required",
     },
   });
 
@@ -155,11 +155,8 @@ export async function getDeviceLoginOptions(request: Request) {
 
   const options = await generateAuthenticationOptions({
     rpID,
-    userVerification: "preferred",
-    allowCredentials: activeDevices.map((d) => ({
-      id: d.credentialId,
-      transports: d.transports ? (JSON.parse(d.transports) as any) : undefined,
-    })),
+    userVerification: "required",
+    allowCredentials: activeDevices.map((d) => ({ id: d.credentialId })),
   });
 
   await saveChallenge(options.challenge, "authentication");

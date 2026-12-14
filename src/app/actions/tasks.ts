@@ -1,10 +1,15 @@
 'use server';
 
+import { isAdminAuthenticated } from "@/lib/auth";
+import { puoOperare } from "@/lib/accesso";
+
 import { prisma, ensureDatabaseSchema } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 export type { TaskItem } from '@/lib/tasks';
 
 export async function createTask(formData: FormData) {
+  // richiamabile da internet: il controllo va fatto qui dentro
+  if (!(await puoOperare())) throw new Error("Accesso non autorizzato");
   const title = (formData.get('title') as string)?.trim();
   const description = (formData.get('description') as string)?.trim() || null;
   const priority = (formData.get('priority') as string) || 'MEDIA';
@@ -38,6 +43,8 @@ export async function createTask(formData: FormData) {
 }
 
 export async function updateTaskStatus(id: string, status: string) {
+  // richiamabile da internet: il controllo va fatto qui dentro
+  if (!(await puoOperare())) throw new Error("Accesso non autorizzato");
   try {
     await ensureDatabaseSchema();
     await prisma.task.update({
@@ -58,6 +65,8 @@ export async function updateTaskStatus(id: string, status: string) {
 }
 
 export async function deleteTask(id: string): Promise<{ success: boolean; error?: string }> {
+  // richiamabile da internet: il controllo va fatto qui dentro
+  if (!(await isAdminAuthenticated())) throw new Error("Accesso non autorizzato");
   try {
     await ensureDatabaseSchema();
     await prisma.task.delete({

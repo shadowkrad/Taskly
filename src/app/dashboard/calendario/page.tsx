@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { puoOperare } from "@/lib/accesso";
 import React from "react";
 import { getServiceRequests } from "@/lib/interventions";
 import { CalendarDays, Clock, MapPin, AlertCircle } from "lucide-react";
@@ -5,6 +7,7 @@ import { CalendarDays, Clock, MapPin, AlertCircle } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function CalendarioInterventiPage() {
+  if (!(await puoOperare())) redirect("/login");
   const interventions = await getServiceRequests();
   const scheduled = interventions.filter(
     (i) => i.status === "PIANIFICATO" || i.status === "IN_CORSO"

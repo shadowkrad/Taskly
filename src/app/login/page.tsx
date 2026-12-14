@@ -1,5 +1,8 @@
 "use client";
 
+import AccessoCollaboratore from "@/components/AccessoCollaboratore";
+import { startAuthentication } from "@simplewebauthn/browser";
+
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -14,7 +17,6 @@ import {
   EyeOff,
   ArrowLeft,
   KeyRound,
-  Delete,
   ExternalLink,
 } from "lucide-react";
 
@@ -28,9 +30,9 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [richiediCodice, setRichiediCodice] = useState(false);
+  const [codice, setCodice] = useState("");
 
-  // Credenziali Staff (PIN touch)
-  const [pin, setPin] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
@@ -69,43 +71,38 @@ export default function LoginPage() {
     }
   }, [lockoutRemaining]);
 
-  const handlePinDigit = (digit: string) => {
-    if (pin.length < 6) {
-      setPin((prev) => prev + digit);
-      setErrorMsg(null);
-    }
-  };
-
-  const handlePinDelete = () => {
-    setPin((prev) => prev.slice(0, -1));
-  };
+  /** Il titolare ha solo la passkey: la conferma avviene con il dispositivo (anche dal telefono). */
+  async function accediConPasskey() {
+    const optRes = await fetch("/api/auth/device/login-options", { method: "POST" });
+    const opzioni = await optRes.json();
+    if (!optRes.ok) throw new Error(opzioni.error || "Passkey non disponibile.");
+    const risposta = await startAuthentication({ optionsJSON: opzioni });
+    const verifica = await fetch("/api/auth/device/login-verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ response: risposta, expectedChallenge: opzioni.challenge }),
+    });
+    const esito = await verifica.json();
+    if (!verifica.ok) throw new Error(esito.error || "Verifica della passkey non riuscita.");
+    router.push("/admin");
+  }
 
   async function handleSubmit(e?: React.FormEvent) {
     if (e) e.preventDefault();
     setErrorMsg(null);
 
-    if (loginMode === "titolare") {
-      if (!email.trim() || !password) {
-        setErrorMsg("Inserisci l'indirizzo email e la password dell'account.");
-        return;
-      }
-    } else {
-      if (!pin || pin.length < 4) {
-        setErrorMsg("Inserisci il PIN di almeno 4 cifre per accedere.");
-        return;
-      }
+    if (!email.trim() || !password) {
+      setErrorMsg("Inserisci l'indirizzo email e la password dell'account.");
+      return;
     }
 
     setLoading(true);
 
     try {
       const payload: any = { botField };
-      if (loginMode === "titolare") {
-        payload.email = email.trim();
-        payload.password = password;
-      } else {
-        payload.pin = pin;
-      }
+      payload.email = email.trim();
+      payload.password = password;
+      if (richiediCodice) payload.codice = codice.trim();
 
       const res = await fetch("/api/admin/auth", {
         method: "POST",
@@ -122,10 +119,22 @@ export default function LoginPage() {
         throw new Error(data.error || "Credenziali non valide.");
       }
 
+      if (data.mfaRequired) {
+        setRichiediCodice(true);
+        return;
+      }
+      if (data.passkeyRequired) {
+        await accediConPasskey();
+        return;
+      }
+      if (data.daConfigurare) {
+        window.location.href = "/configura-sicurezza";
+        return;
+      }
+
       router.push("/admin");
     } catch (err: any) {
       setErrorMsg(err.message || "Errore durante il login.");
-      if (loginMode === "pin") setPin("");
     } finally {
       setLoading(false);
     }
@@ -245,7 +254,7 @@ export default function LoginPage() {
               }`}
             >
               <KeyRound className="w-3.5 h-3.5" />
-              Staff Cantiere (PIN)
+              Collaboratore
             </button>
           </div>
 
@@ -308,6 +317,20 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {richiediCodice && (
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Codice dell&apos;app (o di recupero)</label>
+                  <input
+                    autoFocus
+                    autoComplete="one-time-code"
+                    value={codice}
+                    onChange={(e) => setCodice(e.target.value)}
+                    placeholder="123456"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-lg font-bold tracking-widest text-slate-900 focus:outline-none focus:border-orange-500"
+                  />
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={loading || Boolean(lockoutRemaining && lockoutRemaining > 0)}
@@ -330,73 +353,8 @@ export default function LoginPage() {
               </div>
             </form>
           ) : (
-            /* FORM 2: STAFF CANTIERE CON TASTIERINO PIN RAPIDO */
-            <div className="space-y-4">
-              <div className="text-center">
-                <p className="text-xs text-slate-400 mb-2">
-                  Inserisci il PIN rapido a 4 cifre per accedere alla gestione interventi e commesse
-                </p>
-
-                {/* Pallini Cifre Mascherate */}
-                <div className="flex items-center justify-center gap-3 py-3">
-                  {[0, 1, 2, 3].map((idx) => (
-                    <div
-                      key={idx}
-                      className={`w-4 h-4 rounded-full border transition-all ${
-                        pin.length > idx
-                          ? "bg-blue-500 border-blue-500 scale-110 shadow-sm shadow-blue-500/50"
-                          : "border-slate-700 bg-slate-950"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Tastierino Touch */}
-              <div className="grid grid-cols-3 gap-2 pt-2">
-                {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
-                  <button
-                    key={digit}
-                    type="button"
-                    onClick={() => handlePinDigit(digit)}
-                    className="h-12 bg-slate-800/80 hover:bg-slate-750 active:bg-slate-700 border border-slate-700/60 rounded-xl text-base font-bold text-white transition flex items-center justify-center cursor-pointer shadow-sm active:scale-95"
-                  >
-                    {digit}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setPin("")}
-                  className="h-12 bg-slate-900 hover:bg-slate-850 active:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-400 transition flex items-center justify-center cursor-pointer"
-                >
-                  Cancella
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handlePinDigit("0")}
-                  className="h-12 bg-slate-800/80 hover:bg-slate-750 active:bg-slate-700 border border-slate-700/60 rounded-xl text-base font-bold text-white transition flex items-center justify-center cursor-pointer shadow-sm active:scale-95"
-                >
-                  0
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePinDelete}
-                  className="h-12 bg-slate-900 hover:bg-slate-850 active:bg-slate-800 border border-slate-800 rounded-xl text-slate-400 transition flex items-center justify-center cursor-pointer"
-                >
-                  <Delete className="w-4 h-4" />
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleSubmit()}
-                disabled={loading || pin.length < 4}
-                className="w-full mt-2 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-lg shadow-blue-600/20"
-              >
-                {loading ? "Verifica PIN..." : "Sblocca Commessa"}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            /* accesso personale del collaboratore */
+            <AccessoCollaboratore />
           )}
         </div>
 

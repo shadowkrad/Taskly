@@ -26,6 +26,8 @@ export const DEFAULT_ADMIN_CREDENTIALS = {
  * In produzione sui VPS (es. domini cliente o taskly.taaaac.eu), restituisce sempre false.
  */
 export function isDemoEnvironment(host?: string | null): boolean {
+  // sui server dei clienti IS_DEMO=false: nessun nome di sito può attivare la modalità demo
+  if (process.env.IS_DEMO === "false") return false;
   if (process.env.IS_DEMO === 'true' || process.env.NEXT_PUBLIC_IS_DEMO === 'true') {
     return true;
   }
@@ -61,6 +63,7 @@ export interface SessionData {
   email: string;
   role: 'admin';
   exp: number;
+  v: 2;
 }
 
 // Helper di codifica Base64URL compatibile sia con Node che con Edge runtime
@@ -105,6 +108,7 @@ export async function createSessionToken(email: string): Promise<string> {
   const data: SessionData = {
     email,
     role: 'admin',
+    v: 2,
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // Valido 7 giorni
   };
 
@@ -159,6 +163,7 @@ export async function verifySessionToken(token?: string): Promise<SessionData | 
     const jsonStr = base64UrlDecode(b64Payload);
     const session: SessionData = JSON.parse(jsonStr);
 
+    if (session.v !== 2 || session.role !== 'admin') return null;
     if (session.exp && session.exp < Date.now()) {
       return null;
     }
@@ -171,6 +176,10 @@ export async function verifySessionToken(token?: string): Promise<SessionData | 
 }
 
 import { cookies } from 'next/headers';
+import { creaCookieFirmato, verificaCookieFirmato } from './firma-sessione';
+
+// Sessione LIMITATA (30 minuti): password giusta ma secondo fattore non ancora configurato. Apre solo la configurazione.
+export const CONFIG_COOKIE_NAME = 'taskly_config_session';
 
 export const MAINTENANCE_COOKIE_NAME = "taskly_maintenance_session";
 
@@ -201,6 +210,7 @@ export async function setAdminSession(email?: string): Promise<void> {
   const adminEmail = email || process.env.ADMIN_EMAIL || DEFAULT_ADMIN_CREDENTIALS.email;
   const token = await createSessionToken(adminEmail);
   const cookieStore = await cookies();
+  cookieStore.delete(CONFIG_COOKIE_NAME);
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -210,12 +220,30 @@ export async function setAdminSession(email?: string): Promise<void> {
   });
 }
 
+export async function setConfigSession(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(CONFIG_COOKIE_NAME, await creaCookieFirmato("taskly-config", 1 / 48), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 30,
+    path: "/",
+  });
+}
+
+export async function haSessioneConfigurazione(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return verificaCookieFirmato("taskly-config", cookieStore.get(CONFIG_COOKIE_NAME)?.value);
+}
+
 /**
  * Cancella il cookie di sessione
  */
 export async function clearAdminSession(): Promise<void> {
   const cookieStore = await cookies();
+  cookieStore.delete(CONFIG_COOKIE_NAME);
   cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete("taskly_collab_session");
   cookieStore.delete(MAINTENANCE_COOKIE_NAME);
 }
 
