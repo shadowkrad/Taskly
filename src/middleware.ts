@@ -10,7 +10,6 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isAdmin = pathname === '/admin';
   const isDashboard = pathname.startsWith('/dashboard') || pathname.startsWith('/tasks');
-  const isLoginPage = pathname === '/login';
 
   // Alias /admin -> redirect to /dashboard
   if (isAdmin) {
@@ -22,11 +21,6 @@ export async function middleware(request: NextRequest) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('callbackUrl', pathname);
     return NextResponse.redirect(loginUrl);
-  }
-
-  // Se è già autenticato e visita /login -> redirect diretto a /dashboard
-  if (isLoginPage && session) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
   // Il layout generale deve sapere se e' la tessera del cliente (ha icona e manifest propri)
