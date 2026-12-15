@@ -1,6 +1,6 @@
 ﻿# 🚀 Taskly — Release Notes
 
-## Novità della Versione 1.3.1 (Patch) — in sviluppo
+## Novità della Versione 1.3.1 (Patch)
 
 ### 🎨 Nuova grafica per buoni, tessera e biglietti da visita
 - Nuova pagina «Grafica carte»: scegli tra 6 stili (Aria, Notte, Atelier, Bottega, Pop, Foto), il colore dell'attività, i caratteri e, se vuoi, uno sfondo. Un'anteprima mostra subito buono, tessera e biglietto.
@@ -63,7 +63,7 @@
 
 ## Novità della Versione 1.2.2 (Patch) — in sviluppo
 
-### 🔒 Sicurezza: accessi riservati
+### 🔒 Sicurezza: accessi riservati
 - Le impostazioni dell'attività, la vetrina e le email di prova ora richiedono di essere collegati: prima chiunque conoscesse l'indirizzo poteva modificarle.
 
 ### 🎯 Fedeltà: statistiche più precise
