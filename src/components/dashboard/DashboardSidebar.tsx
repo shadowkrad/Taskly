@@ -25,6 +25,8 @@ import {
   Star,
   ExternalLink,
   ChevronRight,
+  Palette,
+  Images,
 } from "lucide-react";
 import SidebarPwaInstall from "@/components/dashboard/SidebarPwaInstall";
 
@@ -70,6 +72,20 @@ const addonNavLinks = [
     label: "Buoni & Voucher",
     icon: Gift,
     badge: "Voucher",
+  },
+  {
+    addonId: TAAAAC_ADDONS.GIFT_CARDS,
+    href: "/dashboard/grafica-carte",
+    label: "Grafica carte",
+    icon: Palette,
+    badge: "Stile",
+  },
+  {
+    addonId: TAAAAC_ADDONS.GIFT_CARDS,
+    href: "/dashboard/galleria-ai",
+    label: "Galleria AI",
+    icon: Images,
+    badge: "AI",
   },
   {
     addonId: TAAAAC_ADDONS.GOOGLE_REVIEWS,
