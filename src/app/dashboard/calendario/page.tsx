@@ -3,6 +3,7 @@ import { puoOperare } from "@/lib/accesso";
 import React from "react";
 import { getServiceRequests } from "@/lib/interventions";
 import { CalendarDays, Clock, MapPin, AlertCircle } from "lucide-react";
+import BlocchiOrario from "@/components/dashboard/BlocchiOrario";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,8 @@ export default async function CalendarioInterventiPage() {
 
   return (
     <div className="space-y-6">
-      <div className="pb-4 border-b border-slate-200">
+      <div className="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div>
         <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
           <CalendarDays className="w-6 h-6 text-indigo-600" />
           Pianificazione & Slot Interventi
@@ -23,6 +25,11 @@ export default async function CalendarioInterventiPage() {
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
           Visualizzazione cronologica degli interventi pianificati per squadra tecnica.
         </p>
+        </div>
+        <BlocchiOrario
+          etichetta="Metti in pausa le richieste"
+          spiegazione="Nel periodo indicato il sito non accetta nuove richieste di intervento (le emergenze passano sempre)."
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

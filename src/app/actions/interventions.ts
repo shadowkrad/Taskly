@@ -45,6 +45,19 @@ export async function createServiceRequest(
     await ensureDatabaseSchema();
 
     const data = validated.data;
+
+    // Pausa delle richieste decisa dal titolare (le emergenze passano sempre)
+    if (data.urgency !== 'EMERGENZA') {
+      const { bloccoAttivoAdesso } = await import('@/lib/blocchi-orario');
+      const blocco = await bloccoAttivoAdesso();
+      if (blocco) {
+        return {
+          success: false,
+          message: `In questo momento non accettiamo nuove richieste${blocco.oraFine ? ` (fino alle ${blocco.oraFine})` : ''}. Riprova più tardi o chiamaci per le emergenze.`,
+        };
+      }
+    }
+
     const newRequest = await prisma.serviceRequest.create({
       data: {
         customerName: data.customerName,
