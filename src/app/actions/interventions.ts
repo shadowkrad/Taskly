@@ -89,6 +89,23 @@ export async function createServiceRequest(
       }).catch((mailErr) => console.error("Errore invio email Taskly:", mailErr));
     }
 
+    // Avviso allo staff su Telegram (1.3.3): le urgenze si riconoscono subito
+    const { notifyStaffEvento } = await import('@/lib/telegram-staff');
+    const urgente = data.urgency !== 'ORDINARIO';
+    notifyStaffEvento({
+      tipo: 'richieste',
+      icona: urgente ? '🚨' : '🔧',
+      titolo: urgente ? `NUOVA RICHIESTA — ${String(data.urgency).toUpperCase()}` : 'NUOVA RICHIESTA DI INTERVENTO',
+      righe: [
+        { icona: '👤', etichetta: 'Cliente', valore: data.customerName },
+        { icona: '📞', etichetta: 'Telefono', valore: data.phone },
+        { icona: '📍', etichetta: 'Indirizzo', valore: data.address },
+        { icona: '🛠️', etichetta: 'Tipo', valore: data.serviceType },
+        { icona: '📝', etichetta: 'Problema', valore: data.description },
+        { icona: '⏰', etichetta: 'Orario preferito', valore: data.preferredTime },
+      ],
+    }).catch(() => null);
+
     revalidatePath('/');
     revalidatePath('/admin');
 
@@ -148,6 +165,22 @@ export async function updateServiceRequestStatus(
         eraCompletato: precedente.status === 'COMPLETATO',
         oraCompletato: data.status === 'COMPLETATO',
       });
+    }
+
+    // Avviso allo staff su Telegram quando l'intervento viene annullato (1.3.3)
+    if (precedente && precedente.status !== 'ANNULLATO' && data.status === 'ANNULLATO') {
+      const { notifyStaffEvento } = await import('@/lib/telegram-staff');
+      notifyStaffEvento({
+        tipo: 'cancellazioni',
+        icona: '❌',
+        titolo: 'INTERVENTO ANNULLATO',
+        righe: [
+          { icona: '👤', etichetta: 'Cliente', valore: updated.customerName },
+          { icona: '📞', etichetta: 'Telefono', valore: updated.phone },
+          { icona: '📍', etichetta: 'Indirizzo', valore: updated.address },
+          { icona: '🛠️', etichetta: 'Tipo', valore: updated.serviceType },
+        ],
+      }).catch(() => null);
     }
 
     if (data.status === 'COMPLETATO' && updated.email) {

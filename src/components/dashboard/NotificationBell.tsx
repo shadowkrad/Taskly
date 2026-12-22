@@ -10,11 +10,14 @@ import {
   X,
   RotateCw,
   Clock,
+  Cake,
+  CalendarDays,
 } from "lucide-react";
+import { BannerAvvisiDispositivo, useAvvisiDispositivo } from "@/components/dashboard/avvisi-dispositivo";
 
 interface NotificaItem {
   id: string;
-  tipo: "URGENZA" | "ASSEGNATO" | "INFO";
+  tipo: "URGENZA" | "ASSEGNATO" | "INFO" | "COMPLEANNO" | "FESTIVITA";
   titolo: string;
   descrizione: string;
   timestamp: string;
@@ -27,36 +30,6 @@ interface Props {
 }
 
 const READ_IDS_KEY = "taskly_notifiche_read_ids";
-
-const INITIAL_NOTIFICHE: NotificaItem[] = [
-  {
-    id: "tsk1",
-    tipo: "URGENZA",
-    titolo: "Chiamata SOS Pronto Intervento",
-    descrizione: "Perdita idraulica urgente in Via Roma 42",
-    timestamp: "2026-10-09T22:30:00.000Z",
-    link: "/dashboard/interventi",
-    isUnread: true,
-  },
-  {
-    id: "tsk2",
-    tipo: "ASSEGNATO",
-    titolo: "Nuovo Intervento Assegnato",
-    descrizione: "Manutenzione caldaia programmata per domani ore 10:00",
-    timestamp: "2026-10-09T20:00:00.000Z",
-    link: "/dashboard/interventi",
-    isUnread: true,
-  },
-  {
-    id: "tsk3",
-    tipo: "INFO",
-    titolo: "Rapportino Archiviato",
-    descrizione: "Intervento completato con firma e fattura inviata",
-    timestamp: "2026-10-09T14:00:00.000Z",
-    link: "/dashboard/rapportini",
-    isUnread: false,
-  },
-];
 
 function getLocalReadIds(): string[] {
   if (typeof window === "undefined") return [];
@@ -97,23 +70,43 @@ function formatRelativeTime(dateString: string): string {
 
 export default function NotificationBell({ placement = "sidebar" }: Props) {
   const [open, setOpen] = useState(false);
-  const [notifiche, setNotifiche] = useState<NotificaItem[]>(INITIAL_NOTIFICHE);
-  const [filter, setFilter] = useState<"ALL" | "URGENZA" | "ASSEGNATO">("ALL");
+  const [notifiche, setNotifiche] = useState<NotificaItem[]>([]);
+  const [filter, setFilter] = useState<"ALL" | "COMPLEANNO" | "FESTIVITA">("ALL");
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const avvisiDispositivo = useAvvisiDispositivo("taskly");
+  const avvisaDispositivo = avvisiDispositivo.avvisa;
+
+  // Notifiche vere dal gestionale (compleanni di oggi e dei prossimi 7 giorni), ogni 30 secondi e al ritorno sulla pagina
+  const fetchNotifiche = useCallback(async () => {
     try {
-      const readIds = new Set(getLocalReadIds());
-      setNotifiche((prev) =>
-        prev.map((n) => ({
-          ...n,
-          isUnread: !readIds.has(n.id) && n.isUnread,
-        }))
+      const res = await fetch("/api/notifiche");
+      if (!res.ok) return;
+      const data = await res.json();
+      const lette = new Set(getLocalReadIds());
+      const aggiornate: NotificaItem[] = (data.notifiche || []).map((n: NotificaItem) => ({
+        ...n,
+        isUnread: n.isUnread && !lette.has(n.id),
+      }));
+      setNotifiche(aggiornate);
+      avvisaDispositivo(
+        aggiornate.map((n) => ({ id: n.id, titolo: n.titolo, descrizione: n.descrizione, link: n.link, isUnread: n.isUnread })),
       );
     } catch {
-      // ignore
+      // ignora: si riprova al prossimo giro
     }
-  }, []);
+  }, [avvisaDispositivo]);
+
+  useEffect(() => {
+    fetchNotifiche();
+    const timer = setInterval(fetchNotifiche, 30000);
+    const alRitorno = () => fetchNotifiche();
+    window.addEventListener("focus", alRitorno);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", alRitorno);
+    };
+  }, [fetchNotifiche]);
 
   const unreadCount = notifiche.filter((n) => n.isUnread).length;
 
@@ -218,12 +211,14 @@ export default function NotificationBell({ placement = "sidebar" }: Props) {
               </div>
             </div>
 
+            <BannerAvvisiDispositivo {...avvisiDispositivo} />
+
             {/* Filtri Notifiche */}
             <div className="px-3 py-2 bg-slate-50/70 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-[11px] font-semibold">
               {[
                 { key: "ALL", label: "Tutte" },
-                { key: "URGENZA", label: "🚨 Urgenze" },
-                { key: "ASSEGNATO", label: "📋 Interventi" },
+                { key: "COMPLEANNO", label: "🎂 Compleanni" },
+                { key: "FESTIVITA", label: "🗓️ Festività" },
               ].map((t) => (
                 <button
                   key={t.key}
@@ -250,10 +245,12 @@ export default function NotificationBell({ placement = "sidebar" }: Props) {
               ) : (
                 filtered.map((item) => {
                   const isUrgent = item.tipo === "URGENZA";
+                  const isBirthday = item.tipo === "COMPLEANNO";
+                  const isHoliday = item.tipo === "FESTIVITA";
                   return (
                     <Link
                       key={item.id}
-                      href={item.link || "/dashboard/interventi"}
+                      href={item.link || "/dashboard/clienti"}
                       onClick={() => {
                         markOneAsRead(item.id);
                         setOpen(false);
@@ -265,12 +262,20 @@ export default function NotificationBell({ placement = "sidebar" }: Props) {
                       <div className="flex items-start gap-3">
                         <div
                           className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm mt-0.5 border shadow-2xs ${
-                            isUrgent
+                            isBirthday
+                              ? "bg-pink-50 border-pink-200 text-pink-700"
+                              : isHoliday
+                              ? "bg-sky-50 border-sky-200 text-sky-700"
+                              : isUrgent
                               ? "bg-red-50 border-red-200 text-red-700"
                               : "bg-indigo-50 border-indigo-200 text-indigo-700"
                           }`}
                         >
-                          {isUrgent ? (
+                          {isBirthday ? (
+                            <Cake className="w-4 h-4 text-pink-600" />
+                          ) : isHoliday ? (
+                            <CalendarDays className="w-4 h-4 text-sky-600" />
+                          ) : isUrgent ? (
                             <AlertTriangle className="w-4 h-4 text-red-600" />
                           ) : (
                             <ClipboardList className="w-4 h-4 text-indigo-600" />
