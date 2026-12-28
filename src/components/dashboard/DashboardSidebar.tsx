@@ -32,13 +32,13 @@ import SidebarPwaInstall from "@/components/dashboard/SidebarPwaInstall";
 
 const baseNavLinks = [
   { href: "/dashboard", label: "Panoramica", icon: LayoutDashboard },
-  { href: "/dashboard/interventi", label: "Interventi & Ticket", icon: Wrench },
-  { href: "/dashboard/calendario", label: "Pianificazione & Slot", icon: CalendarDays },
-  { href: "/dashboard/rapportini", label: "Rapportini & Firme", icon: FileCheck2 },
-  { href: "/dashboard/attivita", label: "Attività & To-Do", icon: CheckSquare },
-  { href: "/dashboard/tecnici", label: "Tecnici & Mezzi", icon: Users },
-  { href: "/dashboard/servizi", label: "Listino Interventi", icon: Layers },
-  { href: "/dashboard/clienti", label: "Anagrafica Clienti", icon: UserCheck },
+  { href: "/dashboard/interventi", label: "Interventi", icon: Wrench },
+  { href: "/dashboard/calendario", label: "Pianificazione", icon: CalendarDays },
+  { href: "/dashboard/rapportini", label: "Rapportini", icon: FileCheck2 },
+  { href: "/dashboard/attivita", label: "Cose da fare", icon: CheckSquare },
+  { href: "/dashboard/tecnici", label: "Tecnici", icon: Users },
+  { href: "/dashboard/servizi", label: "Listino", icon: Layers },
+  { href: "/dashboard/clienti", label: "Clienti", icon: UserCheck },
 ];
 
 const vocePer = (href: string) => baseNavLinks.find((l) => l.href === href)!;
@@ -55,42 +55,42 @@ const addonNavLinks = [
   {
     addonId: TAAAAC_ADDONS.LOYALTY_CARD,
     href: "/dashboard/fedelta",
-    label: "Raccolta Punti",
+    label: "Fedeltà e punti",
     icon: Award,
     badge: "Fidelity",
   },
   {
     addonId: TAAAAC_ADDONS.MARKETING_1CLICK,
     href: "/dashboard/marketing",
-    label: "Marketing 1-Click",
+    label: "Promozioni",
     icon: Share2,
     badge: "Promo",
   },
   {
     addonId: TAAAAC_ADDONS.GIFT_CARDS,
     href: "/dashboard/gift-cards",
-    label: "Buoni & Voucher",
+    label: "Buoni",
     icon: Gift,
     badge: "Voucher",
   },
   {
     addonId: TAAAAC_ADDONS.GRAFICA_CARTE,
     href: "/dashboard/grafica-carte",
-    label: "Grafica carte",
+    label: "Grafica carte e buoni",
     icon: Palette,
     badge: "Stile",
   },
   {
     addonId: TAAAAC_ADDONS.GRAFICA_CARTE,
     href: "/dashboard/galleria-ai",
-    label: "Galleria AI",
+    label: "Foto AI",
     icon: Images,
     badge: "AI",
   },
   {
     addonId: TAAAAC_ADDONS.GOOGLE_REVIEWS,
     href: "/dashboard/recensioni",
-    label: "Recensioni Google",
+    label: "Recensioni",
     icon: Star,
     badge: "Rating",
   },
@@ -108,10 +108,17 @@ export default function DashboardSidebar() {
     return pathname.startsWith(href);
   };
 
+  const vociBarraBassa = [
+    { href: "/dashboard", label: "Panoramica", icon: "🏠" },
+    { href: "/dashboard/interventi", label: "Interventi", icon: "🔧" },
+    { href: "/dashboard/calendario", label: "Pianificazione", icon: "📅" },
+    { href: "/dashboard/clienti", label: "Clienti", icon: "👥" },
+  ];
+
   return (
     <>
       {/* Mobile Top Bar */}
-      <div className="md:hidden flex items-center justify-between px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+      <div className="lg:hidden flex items-center justify-between px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
         <Link href="/dashboard" className="flex items-center gap-1.5 min-w-0">
           <TaaaacLogo iconSize={20} textSize="text-base" showBadge={true} badgeText="Taskly" theme="dark" />
         </Link>
@@ -119,7 +126,7 @@ export default function DashboardSidebar() {
           <NotificationBell placement="topbar" />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 rounded-lg text-slate-300 hover:bg-slate-800"
+            className="hidden md:flex min-w-[44px] min-h-[44px] items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800"
             aria-label="Menu"
           >
             {mobileOpen ? "✕" : "☰"}
@@ -130,15 +137,15 @@ export default function DashboardSidebar() {
       {/* Drawer Overlay */}
       {mobileOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-slate-950/60 z-40 backdrop-blur-xs"
+          className="lg:hidden fixed inset-0 bg-slate-950/60 z-[46] backdrop-blur-xs"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       {/* Sidebar Desktop & Mobile */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-100 border-r border-slate-800 flex flex-col h-[100dvh] max-h-[100dvh] transition-transform duration-200 ease-in-out ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] bg-slate-900 text-slate-100 border-r border-slate-800 flex flex-col h-[100dvh] max-h-[100dvh] transition-transform duration-200 ease-in-out ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         {/* Brand */}
@@ -147,10 +154,10 @@ export default function DashboardSidebar() {
             <TaaaacLogo iconSize={22} textSize="text-base" showBadge={true} badgeText="Taskly" theme="dark" />
           </Link>
           <div className="flex items-center gap-1 shrink-0">
-            <NotificationBell placement="sidebar" />
+            <span className="hidden lg:block"><NotificationBell placement="sidebar" /></span>
             <button
               onClick={() => setMobileOpen(false)}
-              className="md:hidden text-slate-400 hover:text-white p-1 rounded-lg"
+              className="lg:hidden text-slate-400 hover:text-white p-1 rounded-lg"
             >
               ✕
             </button>
@@ -277,6 +284,34 @@ export default function DashboardSidebar() {
           </div>
         </div>
       </aside>
+      {/* Barra in basso (solo telefono): le cose di ogni giorno + il menu completo */}
+      <nav
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 grid pb-[env(safe-area-inset-bottom)]"
+        style={{ gridTemplateColumns: `repeat(${vociBarraBassa.length + 1}, minmax(0, 1fr))` }}
+        aria-label="Navigazione principale"
+      >
+        {vociBarraBassa.map((v) => {
+          const attiva = isActive(v.href);
+          return (
+            <Link
+              key={v.href}
+              href={v.href}
+              className={`flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[11px] font-semibold ${attiva ? "text-indigo-600" : "text-slate-500"}`}
+            >
+              <span className="text-xl leading-none">{v.icon}</span>
+              <span>{v.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[11px] font-semibold text-slate-500 cursor-pointer"
+        >
+          <span className="text-xl leading-none">☰</span>
+          <span>Altro</span>
+        </button>
+      </nav>
     </>
   );
 }
