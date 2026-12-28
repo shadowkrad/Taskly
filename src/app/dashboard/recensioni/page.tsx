@@ -31,7 +31,7 @@ export default function RecensioniAddonPage() {
               Recensioni Google & Reputazione
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Raccogli feedback automatici via SMS o WhatsApp dopo ogni rapportino chiuso.
+              Raccogli feedback dai clienti dopo ogni rapportino chiuso.
             </p>
           </div>
           <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 self-start sm:self-auto">

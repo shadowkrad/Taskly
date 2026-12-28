@@ -50,8 +50,8 @@ export const FALLBACK_TASKS: TaskItem[] = [
   },
   {
     id: 'demo-4',
-    title: 'Controllo scadenze e promemoria WhatsApp clienti',
-    description: 'Invio notifiche automatiche tramite Taaaac Core per conferme appuntamenti e ordini in consegna.',
+    title: 'Controllo scadenze e promemoria ai clienti',
+    description: 'Controllo delle scadenze in arrivo e dei clienti da ricontattare.',
     status: 'DA_FARE',
     priority: 'MEDIA',
     category: 'Customer Care',
