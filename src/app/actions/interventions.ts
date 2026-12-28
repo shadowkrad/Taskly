@@ -9,6 +9,7 @@ import { gestisciPuntiIntervento } from '@/lib/fidelity';
 import { revalidatePath } from 'next/cache';
 import { prisma, ensureDatabaseSchema } from '@/lib/prisma';
 import { sendNotificationMail } from '@/lib/taaaac-mailer';
+import { emailAttiva } from '@/lib/email-prefs';
 import { triggerGoogleReviewBooster } from '@/lib/omnichannel-client';
 import {
   serviceRequestSchema,
@@ -80,7 +81,7 @@ export async function createServiceRequest(
       indirizzo: data.address,
     }).catch((err) => console.warn('[Taskly CRM] Errore aggiornamento scheda cliente:', err));
 
-    if (data.email) {
+    if (data.email && (await emailAttiva('richiestaRicevuta'))) {
       sendNotificationMail({
         to: data.email,
         subject: `Richiesta di Intervento Ricevuta — Taskly Manutenzioni`,
