@@ -36,7 +36,7 @@ import { Send, Award, CreditCard } from "lucide-react";
 import { useTenantConfig } from "@/components/providers/TenantConfigProvider";
 import { TAAAAC_ADDONS } from "@/lib/taaaac-client";
 
-type SettingsTab = "attivita" | "reperibilita" | "email" | "whatsapp" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
+type SettingsTab = "attivita" | "reperibilita" | "email" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
 
 interface TabItem {
   id: SettingsTab;
@@ -71,14 +71,6 @@ const TABS: TabItem[] = [
     iconComponent: Mail,
     shortDescription: "Taaaac Engine e ticket",
     description: "Canale email Taaaac Mail Engine e aggiornamenti ticket cliente",
-  },
-  {
-    id: "whatsapp",
-    label: "WhatsApp & Urgenze",
-    shortLabel: "WhatsApp",
-    iconComponent: MessageSquare,
-    shortDescription: "Notifiche arrivo tecnico",
-    description: "Notifiche automatiche WhatsApp su apertura guasti e arrivo tecnico",
   },
   {
     id: "telegram",
@@ -133,7 +125,7 @@ interface GruppoImpostazioni {
 
 const GRUPPI_BASE: { id: string; label: string; shortDescription: string; tabs: SettingsTab[] }[] = [
   { id: "attivita", label: "Attività", shortDescription: "Sede, reperibilità e tariffe", tabs: ["attivita", "reperibilita"] },
-  { id: "notifiche", label: "Notifiche", shortDescription: "Email, WhatsApp e Telegram", tabs: ["email", "whatsapp", "telegram"] },
+  { id: "notifiche", label: "Notifiche", shortDescription: "Email e Telegram", tabs: ["email", "telegram"] },
   { id: "fidelity", label: "Fidelity e buoni", shortDescription: "Punti, buoni e biglietti", tabs: ["fidelity", "carta-grafica"] },
   { id: "aspetto", label: "Aspetto", shortDescription: "Logo, colori e vetrina", tabs: ["aspetto"] },
   { id: "dispositivi", label: "Dispositivi", shortDescription: "Smartphone e accessi", tabs: ["dispositivi"] },
@@ -207,7 +199,6 @@ export default function TasklyImpostazioniPage() {
     dirittoChiamata: "50",
     tariffaOrariaStandard: "40",
     tariffaOrariaFestiva: "65",
-    whatsappAbilitato: true,
     colorePrimario: "#1e1b4b",
     coloreAccento: "#4f46e5",
     logoUrl: "",
@@ -841,42 +832,6 @@ export default function TasklyImpostazioniPage() {
       {inGruppo("email") && (
         <div className="space-y-4">
           <EmailSettingsCard />
-        </div>
-      )}
-
-      {/* TAB 4: WHATSAPP & URGENZE */}
-      {inGruppo("whatsapp") && titoloSezione("whatsapp")}
-      {inGruppo("whatsapp") && (
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-5">
-          <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div>
-              <p className="text-sm font-bold text-slate-900">Notifiche Interventi WhatsApp</p>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Invia un messaggio WhatsApp al cliente con la presa in carico del ticket e l'orario stimato d'arrivo del tecnico.
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={form.whatsappAbilitato}
-              onChange={(e) => {
-                const nextVal = e.target.checked;
-                setForm({ ...form, whatsappAbilitato: nextVal });
-                fetch("/api/impostazioni", {
-                  method: "PUT",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ whatsappAbilitato: nextVal }),
-                }).catch(() => {});
-              }}
-              className="shrink-0 w-5 h-5 accent-indigo-600 rounded cursor-pointer"
-            />
-          </div>
-
-          <div className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs text-slate-700 space-y-2">
-            <span className="text-indigo-900 font-bold block text-sm">Messaggio Presa in Carico Intervento:</span>
-            <div className="p-3 rounded-lg bg-white font-mono text-[11px] text-slate-800 leading-relaxed border border-indigo-200">
-              Gentile &#123;&#123;nome_cliente&#125;&#125;, la richiesta di pronto intervento #&#123;&#123;id_ticket&#125;&#125; è stata assegnata al tecnico &#123;&#123;nome_tecnico&#125;&#125;. Orario stimato di arrivo: &#123;&#123;orario_stimato&#125;&#125;. Per dettagli: &#123;&#123;link_ticket&#125;&#125;
-            </div>
-          </div>
         </div>
       )}
 
