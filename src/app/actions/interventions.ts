@@ -10,6 +10,7 @@ import { revalidatePath } from 'next/cache';
 import { prisma, ensureDatabaseSchema } from '@/lib/prisma';
 import { sendNotificationMail } from '@/lib/taaaac-mailer';
 import { emailAttiva } from '@/lib/email-prefs';
+import { leggiFirma } from '@/lib/firma';
 import { triggerGoogleReviewBooster } from '@/lib/omnichannel-client';
 import {
   serviceRequestSchema,
@@ -273,6 +274,34 @@ export async function createWorkReport(
       eraCompletato: precedenteReq?.status === 'COMPLETATO',
       oraCompletato: true,
     });
+
+    // Copia del rapportino al cliente: parte quando il tecnico lo conferma (e, se c'è, con la firma del cliente)
+    if (updatedReq.email && data.inviaEmail !== false && (await emailAttiva('rapportinoCliente'))) {
+      const firma = leggiFirma(data.customerSignature);
+      const euro = (n: number) => `€ ${n.toFixed(2).replace('.', ',')}`;
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      sendNotificationMail({
+        to: updatedReq.email,
+        subject: `Rapportino del lavoro — ${updatedReq.serviceType}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #c7d2fe; border-radius: 16px; background: #ffffff;">
+            <h2 style="color: #4338ca; margin-top: 0;">Rapportino del lavoro</h2>
+            <p style="color: #334155; font-size: 15px;">Gentile <strong>${esc(updatedReq.customerName)}</strong>,</p>
+            <p style="color: #475569; font-size: 14px;">ecco il riepilogo del lavoro svolto per <strong>${esc(updatedReq.serviceType)}</strong> in ${esc(updatedReq.address)}.</p>
+            <div style="background: #eef2ff; border-left: 4px solid #4f46e5; padding: 14px 18px; border-radius: 8px; margin: 20px 0; font-size: 14px; color: #312e81;">
+              <p style="margin: 4px 0;"><strong>Ore di lavoro:</strong> ${data.hoursWorked}</p>
+              ${data.materialsUsed ? `<p style="margin: 4px 0;"><strong>Materiali:</strong> ${esc(data.materialsUsed)}</p>` : ''}
+              <p style="margin: 4px 0;"><strong>Totale:</strong> ${euro(data.totalAmount)}</p>
+              <p style="margin: 4px 0;"><strong>Pagamento:</strong> ${data.paymentStatus === 'SALDATO' ? 'già saldato' : 'da saldare'}${data.paymentMethod ? ` (${data.paymentMethod === 'CONTANTI' ? 'contanti' : data.paymentMethod === 'POS' ? 'carta' : 'bonifico'})` : ''}</p>
+              ${data.technicianNotes ? `<p style="margin: 4px 0;"><strong>Note del tecnico:</strong> ${esc(data.technicianNotes)}</p>` : ''}
+              ${firma.immagine || firma.nome ? `<p style="margin: 4px 0;"><strong>Firmato da:</strong> ${esc(firma.nome || updatedReq.customerName)}${firma.immagine ? ' (firma sul tablet)' : ''}</p>` : ''}
+            </div>
+            <p style="color: #64748b; font-size: 13px;">Conserva questa email come ricevuta del lavoro. Per qualsiasi dubbio rispondi a questo messaggio o chiamaci.</p>
+          </div>
+        `,
+        senderName: 'Taskly Manutenzioni',
+      }).catch((mailErr) => console.error('Errore invio email rapportino:', mailErr));
+    }
 
     if (updatedReq.email) {
       triggerGoogleReviewBooster({

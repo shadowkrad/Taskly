@@ -6,6 +6,7 @@ import { leggiChiaviLocali, scriviChiaveLocale } from "@/lib/kv-locale";
  */
 export const TIPI_EMAIL = [
   { key: "richiestaRicevuta", titolo: "Richiesta ricevuta", desc: "Subito dopo che un cliente chiede un intervento." },
+  { key: "rapportinoCliente", titolo: "Rapportino al cliente", desc: "Quando emetti il rapportino, il cliente riceve una copia con ore, materiali e totale." },
 ] as const;
 
 export type ChiaveEmail = (typeof TIPI_EMAIL)[number]["key"];
@@ -13,6 +14,7 @@ export type PreferenzeEmail = Record<ChiaveEmail, boolean>;
 
 export const PREFERENZE_EMAIL_DEFAULT: PreferenzeEmail = {
   richiestaRicevuta: true,
+  rapportinoCliente: true,
 };
 
 const CHIAVE = "email_notifiche_prefs";
