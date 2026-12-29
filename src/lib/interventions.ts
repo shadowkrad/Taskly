@@ -15,6 +15,7 @@ export interface ServiceRequestItem {
   estimatedCost: number | null;
   finalCost: number | null;
   notes: string | null;
+  tecnicoId?: string | null;
   createdAt: Date;
   updatedAt: Date;
   workReports?: WorkReportItem[];
@@ -38,6 +39,7 @@ export interface WorkReportItem {
 export const SAMPLE_SERVICE_REQUESTS: ServiceRequestItem[] = [
   {
     id: 'demo-req-1',
+    tecnicoId: 'demo-tec-2',
     customerName: 'Giulia Bianchi',
     phone: '+39 340 9876543',
     email: 'giulia.bianchi@example.com',
@@ -57,6 +59,7 @@ export const SAMPLE_SERVICE_REQUESTS: ServiceRequestItem[] = [
   },
   {
     id: 'demo-req-2',
+    tecnicoId: 'demo-tec-1',
     customerName: 'Mario Rossi',
     phone: '+39 333 1234567',
     email: 'mario.rossi@example.com',
@@ -76,6 +79,7 @@ export const SAMPLE_SERVICE_REQUESTS: ServiceRequestItem[] = [
   },
   {
     id: 'demo-req-3',
+    tecnicoId: 'demo-tec-3',
     customerName: 'Studio Legale Ferrari',
     phone: '+39 02 7654321',
     email: 'segreteria@studioferrari.it',
@@ -124,6 +128,61 @@ export const SAMPLE_SERVICE_REQUESTS: ServiceRequestItem[] = [
     finalCost: null,
     notes: null,
     createdAt: new Date(Date.now() - 1000 * 60 * 20),
+    updatedAt: new Date(),
+    workReports: [],
+  },
+  {
+    id: 'demo-req-5',
+    tecnicoId: 'demo-tec-1',
+    customerName: 'Condominio Verdi',
+    phone: '+39 02 5551234',
+    email: 'amministratore@condominioverdi.it',
+    address: 'Via Verdi 3, Cinisello Balsamo',
+    serviceType: 'Idraulica & Riparazioni',
+    description: 'Sostituzione valvola di zona e sfiato dei termosifoni nel vano scale.',
+    urgency: 'ORDINARIO',
+    status: 'COMPLETATO',
+    preferredTime: 'Mattina',
+    scheduledAt: new Date(Date.now() - 1000 * 60 * 60 * 30),
+    estimatedCost: 180,
+    finalCost: 195,
+    notes: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 72),
+    updatedAt: new Date(),
+    workReports: [
+      {
+        id: 'rep-demo-2',
+        serviceRequestId: 'demo-req-5',
+        hoursWorked: 3,
+        hourlyRate: 45,
+        materialsUsed: 'Valvola di zona a 3 vie, 6 valvoline di sfiato',
+        customerSignature: 'Amministratore',
+        totalAmount: 195,
+        paymentStatus: 'DA_PAGARE',
+        paymentMethod: 'BONIFICO',
+        technicianNotes: 'Pagamento con bonifico a 30 giorni.',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 29),
+        updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 29),
+      },
+    ],
+  },
+  {
+    id: 'demo-req-6',
+    tecnicoId: 'demo-tec-2',
+    customerName: 'Elena Marchetti',
+    phone: '+39 347 5550192',
+    email: 'elena.marchetti@example.com',
+    address: 'Via Manzoni 17, Monza',
+    serviceType: 'Elettrico & Pronto Intervento',
+    description: 'Installazione di due prese aggiuntive e sostituzione del quadro con nuovi interruttori.',
+    urgency: 'ORDINARIO',
+    status: 'COMPLETATO',
+    preferredTime: 'Pomeriggio',
+    scheduledAt: new Date(Date.now() - 1000 * 60 * 60 * 5),
+    estimatedCost: 240,
+    finalCost: null,
+    notes: 'Lavoro finito: da compilare il rapportino.',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 52),
     updatedAt: new Date(),
     workReports: [],
   },
@@ -205,9 +264,9 @@ export function seedSampleInterventionsIfEmpty(): Promise<void> {
 
 async function inserisciInterventiDiEsempio() {
   try {
-    const count = await prisma.serviceRequest.count();
-    if (count === 0) {
+    {
       for (const sample of SAMPLE_SERVICE_REQUESTS) {
+        if (await prisma.serviceRequest.findUnique({ where: { id: sample.id }, select: { id: true } })) continue;
         const created = await prisma.serviceRequest.create({
           data: {
             id: sample.id,
@@ -224,6 +283,7 @@ async function inserisciInterventiDiEsempio() {
             estimatedCost: sample.estimatedCost,
             finalCost: sample.finalCost,
             notes: sample.notes,
+            tecnicoId: sample.tecnicoId ?? null,
           },
         });
 

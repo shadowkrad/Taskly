@@ -1,5 +1,6 @@
 import React from "react";
 import { getServiceRequests } from "@/lib/interventions";
+import { elencoTecnici } from "@/lib/tecnici";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import BannerPreavvisoFestivita from "@/components/dashboard/BannerPreavvisoFestivita";
 import { getProssimeFestivitaTaskly } from "@/lib/festivita-italiane";
@@ -9,9 +10,10 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [interventions, prossimeFestivita] = await Promise.all([
+  const [interventions, prossimeFestivita, tecnici] = await Promise.all([
     getServiceRequests(),
     getProssimeFestivitaTaskly(7),
+    elencoTecnici().catch(() => []),
   ]);
 
   // Serializzazione date per Client Component
@@ -56,7 +58,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Dashboard Principale con filtri, metriche e rapportini */}
-      <AdminDashboard initialInterventions={safeInterventions} />
+      <AdminDashboard initialInterventions={safeInterventions} tecnici={tecnici.map((t) => ({ id: t.id, nome: t.nome }))} />
     </div>
   );
 }

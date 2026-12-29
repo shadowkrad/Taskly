@@ -131,7 +131,7 @@ export default function EmailSettingsCard() {
       </div>
 
       <p className="text-xs text-slate-600 leading-relaxed">
-        Le conferme di richiesta, i ticket tecnici e i promemoria arrivano ai clienti in automatico, da un indirizzo sicuro e riconosciuto: non devi configurare nulla.
+        Le conferme di richiesta e i promemoria arrivano ai clienti in automatico, da un indirizzo sicuro e riconosciuto: non devi configurare nulla.
       </p>
 
       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">

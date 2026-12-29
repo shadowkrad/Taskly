@@ -34,6 +34,7 @@ export const updateStatusSchema = z.object({
   estimatedCost: z.coerce.number().optional().nullable(),
   finalCost: z.coerce.number().optional().nullable(),
   notes: z.string().optional().nullable(),
+  tecnicoId: z.string().optional().nullable(),
 });
 
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;

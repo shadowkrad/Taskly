@@ -41,10 +41,10 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
     (existingReport?.paymentMethod as 'CONTANTI' | 'POS' | 'BONIFICO') || 'POS'
   );
   const [customerSignature, setCustomerSignature] = useState<string>(
-    existingReport?.customerSignature || intervention.customerName
+    existingReport?.customerSignature || ''
   );
   const [technicianNotes, setTechnicianNotes] = useState<string>(
-    existingReport?.technicianNotes || 'Collaudo effettuato con successo. Nessuna perdita residua rilevata.'
+    existingReport?.technicianNotes || ''
   );
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

@@ -209,6 +209,13 @@ export async function ensureDatabaseSchema() {
       `);
     } catch {}
 
+    // Tecnico assegnato all'intervento (1.3.6)
+    try {
+      await prisma.$executeRawUnsafe(`ALTER TABLE "ServiceRequest" ADD COLUMN "tecnicoId" TEXT;`);
+    } catch {
+      // la colonna esiste già
+    }
+
     // Squadra tecnici e listino prestazioni (1.3.6)
     try {
       await prisma.$executeRawUnsafe(`

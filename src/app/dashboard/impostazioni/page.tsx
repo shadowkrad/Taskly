@@ -394,7 +394,7 @@ export default function TasklyImpostazioniPage() {
           </h1>
         </div>
 
-        {!(gruppoAttivo.tabs.every((t) => t === "aspetto") || sezioneAttiva === "orari") && (
+        {!["aspetto", "orari", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
           <button
             onClick={() => handleSave()}
             disabled={saving}
@@ -415,7 +415,7 @@ export default function TasklyImpostazioniPage() {
         )}
       </div>
 
-      {!(gruppoAttivo.tabs.every((t) => t === "aspetto") || sezioneAttiva === "orari") && (
+      {!["aspetto", "orari", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
         <div className="lg:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-0 z-[45] p-3 bg-white/95 border-t border-slate-200">
           <button
             onClick={() => handleSave()}
