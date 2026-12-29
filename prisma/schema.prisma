@@ -306,3 +306,29 @@ model CreazioneAi {
   @@index([createdAt])
   @@index([preferita])
 }
+
+// Squadra tecnici (1.3.6)
+model Tecnico {
+  id        String   @id @default(cuid())
+  nome      String
+  ruolo     String?
+  telefono  String?
+  mezzo     String?  // furgone / targa
+  zona      String?
+  stato     String   @default("DISPONIBILE") // DISPONIBILE | IN_INTERVENTO | REPERIBILE | NON_ATTIVO
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Listino prestazioni (1.3.6)
+model Prestazione {
+  id             String   @id @default(cuid())
+  titolo         String
+  descrizione    String?
+  dirittoChiamata Float   @default(0)
+  tariffaOraria  Float?   // vuoto = incluso nel forfait
+  emergenza      Boolean  @default(false)
+  attiva         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

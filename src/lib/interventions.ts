@@ -194,10 +194,16 @@ export async function getServiceRequestById(id: string): Promise<ServiceRequestI
   }
 }
 
-export async function seedSampleInterventionsIfEmpty() {
-  if (process.env.IS_DEMO === 'false') {
-    return;
-  }
+let semeInterventi: Promise<void> | null = null;
+
+/** Inserisce i dati di esempio della demo una volta sola, anche se arrivano più richieste insieme. */
+export function seedSampleInterventionsIfEmpty(): Promise<void> {
+  if (process.env.IS_DEMO === 'false') return Promise.resolve();
+  semeInterventi = semeInterventi || inserisciInterventiDiEsempio();
+  return semeInterventi;
+}
+
+async function inserisciInterventiDiEsempio() {
   try {
     const count = await prisma.serviceRequest.count();
     if (count === 0) {

@@ -209,6 +209,36 @@ export async function ensureDatabaseSchema() {
       `);
     } catch {}
 
+    // Squadra tecnici e listino prestazioni (1.3.6)
+    try {
+      await prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS "Tecnico" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "nome" TEXT NOT NULL,
+          "ruolo" TEXT,
+          "telefono" TEXT,
+          "mezzo" TEXT,
+          "zona" TEXT,
+          "stato" TEXT NOT NULL DEFAULT 'DISPONIBILE',
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+      await prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS "Prestazione" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "titolo" TEXT NOT NULL,
+          "descrizione" TEXT,
+          "dirittoChiamata" REAL NOT NULL DEFAULT 0,
+          "tariffaOraria" REAL,
+          "emergenza" BOOLEAN NOT NULL DEFAULT 0,
+          "attiva" BOOLEAN NOT NULL DEFAULT 1,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+    } catch {}
+
     // Fidelity, buoni e clienti (1.1.2)
     try {
       await prisma.$executeRawUnsafe(`

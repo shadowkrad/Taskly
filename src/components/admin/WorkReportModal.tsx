@@ -32,7 +32,7 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
   const [hourlyRate, setHourlyRate] = useState<number>(existingReport?.hourlyRate || 45.0);
   const [materialsCost, setMaterialsCost] = useState<number>(0);
   const [materialsUsed, setMaterialsUsed] = useState<string>(
-    existingReport?.materialsUsed || 'Raccordi idraulici, guarnizioni tenuta, sigillante professionale'
+    existingReport?.materialsUsed || ''
   );
   const [paymentStatus, setPaymentStatus] = useState<'DA_PAGARE' | 'SALDATO'>(
     (existingReport?.paymentStatus as 'DA_PAGARE' | 'SALDATO') || 'SALDATO'

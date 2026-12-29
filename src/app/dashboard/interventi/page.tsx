@@ -28,10 +28,10 @@ export default async function InterventiPage() {
       <div className="pb-4 border-b border-slate-200">
         <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
           <Wrench className="w-6 h-6 text-indigo-600" />
-          Interventi & Ticket Operativi
+          Interventi
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Gestione delle chiamate tecniche, assegnazione stati e prioritizzazione emergenze.
+          Le chiamate dei clienti: cambia lo stato, pianifica e segna i lavori finiti.
         </p>
       </div>
 
