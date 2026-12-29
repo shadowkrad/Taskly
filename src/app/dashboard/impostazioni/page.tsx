@@ -31,12 +31,13 @@ import RegisteredDevicesCard from "@/components/dashboard/RegisteredDevicesCard"
 import ShowcaseVisualStudio from "@/components/dashboard/showcase/ShowcaseVisualStudio";
 import TelegramHubCard, { TelegramHubData } from "@/components/dashboard/TelegramHubCard";
 import FidelitySettingsPanel, { FidelitySettingsData } from "@/components/dashboard/FidelitySettingsPanel";
+import OrariFestivita from "@/components/dashboard/OrariFestivita";
 import EditorCartaGrafica from "@/components/carta-grafica/EditorCartaGrafica";
 import { Send, Award, CreditCard } from "lucide-react";
 import { useTenantConfig } from "@/components/providers/TenantConfigProvider";
 import { TAAAAC_ADDONS } from "@/lib/taaaac-client";
 
-type SettingsTab = "attivita" | "reperibilita" | "email" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
+type SettingsTab = "attivita" | "reperibilita" | "orari" | "email" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
 
 interface TabItem {
   id: SettingsTab;
@@ -63,6 +64,14 @@ const TABS: TabItem[] = [
     iconComponent: Clock,
     shortDescription: "Urgenze H24 e tariffe",
     description: "Pronto intervento H24, diritto di chiamata fisso e fasce d'urgenza",
+  },
+  {
+    id: "orari",
+    label: "Orari e festività",
+    shortLabel: "Orari",
+    iconComponent: Clock,
+    shortDescription: "Orari, ferie e date speciali",
+    description: "Quando la squadra è operativa, le ferie e le date speciali",
   },
   {
     id: "email",
@@ -124,7 +133,7 @@ interface GruppoImpostazioni {
 }
 
 const GRUPPI_BASE: { id: string; label: string; shortDescription: string; tabs: SettingsTab[] }[] = [
-  { id: "attivita", label: "Attività", shortDescription: "Sede, reperibilità e tariffe", tabs: ["attivita", "reperibilita"] },
+  { id: "attivita", label: "Attività", shortDescription: "Sede, tariffe, orari e festività", tabs: ["attivita", "reperibilita", "orari"] },
   { id: "notifiche", label: "Notifiche", shortDescription: "Email e Telegram", tabs: ["email", "telegram"] },
   { id: "fidelity", label: "Fidelity e buoni", shortDescription: "Punti, buoni e biglietti", tabs: ["fidelity", "carta-grafica"] },
   { id: "aspetto", label: "Aspetto", shortDescription: "Logo, colori e vetrina", tabs: ["aspetto"] },
@@ -385,7 +394,7 @@ export default function TasklyImpostazioniPage() {
           </h1>
         </div>
 
-        {!gruppoAttivo.tabs.every((t) => t === "aspetto") && (
+        {!(gruppoAttivo.tabs.every((t) => t === "aspetto") || sezioneAttiva === "orari") && (
           <button
             onClick={() => handleSave()}
             disabled={saving}
@@ -406,7 +415,7 @@ export default function TasklyImpostazioniPage() {
         )}
       </div>
 
-      {!gruppoAttivo.tabs.every((t) => t === "aspetto") && (
+      {!(gruppoAttivo.tabs.every((t) => t === "aspetto") || sezioneAttiva === "orari") && (
         <div className="lg:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-0 z-[45] p-3 bg-white/95 border-t border-slate-200">
           <button
             onClick={() => handleSave()}
@@ -847,6 +856,8 @@ export default function TasklyImpostazioniPage() {
       )}
 
       {/* TAB 3: EMAIL & NOTIFICHE */}
+      {inGruppo("orari") && <OrariFestivita incorporata />}
+
       {inGruppo("email") && titoloSezione("email")}
       {inGruppo("email") && (
         <div className="space-y-4">

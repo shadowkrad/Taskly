@@ -31,6 +31,7 @@ export default function ClientiPage() {
   const [errore, setErrore] = useState<string | null>(null);
   const [duplicatoId, setDuplicatoId] = useState<string | null>(null);
   const [salvo, setSalvo] = useState(false);
+  const [filtro, setFiltro] = useState<"TUTTI" | "PROMO" | "PUNTI" | "COMPLEANNO" | "SENZA_EMAIL">("TUTTI");
 
   const carica = useCallback(async () => {
     setCaricamento(true);
@@ -79,22 +80,46 @@ export default function ClientiPage() {
     }
   };
 
+  const meseOggi = new Date().getMonth();
+  const compleMese = (c: Cliente) => !!c.birthDate && new Date(c.birthDate).getMonth() === meseOggi;
+  const conteggi = {
+    totale: clienti.length,
+    promo: clienti.filter((c) => c.marketingConsent).length,
+    punti: clienti.filter((c) => c.loyaltyPoints > 0).length,
+    compleanno: clienti.filter(compleMese).length,
+    senzaEmail: clienti.filter((c) => !c.email).length,
+  };
+  const visibili = clienti.filter((c) =>
+    filtro === "PROMO" ? c.marketingConsent
+    : filtro === "PUNTI" ? c.loyaltyPoints > 0
+    : filtro === "COMPLEANNO" ? compleMese(c)
+    : filtro === "SENZA_EMAIL" ? !c.email
+    : true
+  );
+  const filtri: { id: typeof filtro; testo: string; n: number }[] = [
+    { id: "TUTTI", testo: "Tutti", n: conteggi.totale },
+    { id: "PROMO", testo: "Promo OK", n: conteggi.promo },
+    { id: "PUNTI", testo: "Con punti", n: conteggi.punti },
+    { id: "COMPLEANNO", testo: "Compleanno questo mese", n: conteggi.compleanno },
+    { id: "SENZA_EMAIL", testo: "Senza email", n: conteggi.senzaEmail },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <UserCheck className="w-6 h-6 text-indigo-600" /> Anagrafica Clienti (CRM)
+            <UserCheck className="w-6 h-6 text-indigo-600" /> Clienti
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Storico interventi, tessera punti fedeltà nel profilo, buoni e invio manuale WhatsApp/Email.
+            Chi ti chiama, i suoi interventi, i punti fedeltà e i buoni.
           </p>
         </div>
         <button
           onClick={nuovo}
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> Nuovo Cliente
+          <Plus className="w-4 h-4" /> Nuovo cliente
         </button>
       </div>
 
@@ -111,17 +136,46 @@ export default function ClientiPage() {
         </div>
       </div>
 
+      {/* Riepilogo e filtri */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { t: "Clienti", v: conteggi.totale, c: "text-slate-900" },
+          { t: "Accettano promo", v: conteggi.promo, c: "text-emerald-600" },
+          { t: "Hanno punti", v: conteggi.punti, c: "text-indigo-600" },
+          { t: "Compleanni del mese", v: conteggi.compleanno, c: "text-amber-600" },
+        ].map((k) => (
+          <div key={k.t} className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4">
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">{k.t}</div>
+            <div className={`text-2xl font-black mt-1 ${k.c}`}>{k.v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        {filtri.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setFiltro(f.id)}
+            className={`shrink-0 min-h-[44px] px-4 rounded-xl text-sm font-semibold border transition ${
+              filtro === f.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            {f.testo} ({f.n})
+          </button>
+        ))}
+      </div>
+
       {/* Lista Clienti: Mobile Card View + Desktop Table View stile Schedly */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         {caricamento ? (
           <div className="text-center py-12 text-slate-400 text-sm">Caricamento clienti...</div>
-        ) : clienti.length === 0 ? (
-          <div className="text-center py-12 text-slate-400 text-sm">Nessun cliente registrato.</div>
+        ) : visibili.length === 0 ? (
+          <div className="text-center py-12 text-slate-400 text-sm">{clienti.length === 0 ? "Nessun cliente registrato." : "Nessun cliente con questo filtro."}</div>
         ) : (
           <>
             {/* Mobile */}
             <div className="md:hidden divide-y divide-slate-100">
-              {clienti.map((c) => (
+              {visibili.map((c) => (
                 <div key={c.id} className="p-4 space-y-3 hover:bg-indigo-50/20 transition">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -197,7 +251,7 @@ export default function ClientiPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {clienti.map((c) => (
+                  {visibili.map((c) => (
                     <tr key={c.id} className="hover:bg-indigo-50/20">
                       <td className="px-4 py-5 align-middle font-semibold text-slate-900">{c.name}</td>
                       <td className="px-4 py-5 align-middle">

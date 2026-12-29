@@ -80,11 +80,11 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
 
   return (
     <div className="space-y-6">
-      {/* 1. Statistiche & KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 1. Riepilogo */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="card-taaaac bg-white border-amber-200/80">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">In Attesa</span>
+            <span className="text-[11px] sm:text-xs font-extrabold text-slate-700 uppercase tracking-wide">In Attesa</span>
             <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
               <Clock className="w-4 h-4" />
             </div>
@@ -97,7 +97,7 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
 
         <div className="card-taaaac bg-white border-indigo-200/80">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Pianificati</span>
+            <span className="text-[11px] sm:text-xs font-extrabold text-slate-700 uppercase tracking-wide">Pianificati</span>
             <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
               <Calendar className="w-4 h-4" />
             </div>
@@ -110,7 +110,7 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
 
         <div className="card-taaaac bg-white border-sky-200/80">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">In Corso</span>
+            <span className="text-[11px] sm:text-xs font-extrabold text-slate-700 uppercase tracking-wide">In Corso</span>
             <div className="p-2 rounded-xl bg-sky-50 text-sky-600">
               <Wrench className="w-4 h-4" />
             </div>
@@ -123,7 +123,7 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
 
         <div className="card-taaaac bg-white border-emerald-200/80">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Incasso Rapportini</span>
+            <span className="text-[11px] sm:text-xs font-extrabold text-slate-700 uppercase tracking-wide">Incassato</span>
             <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
               <Euro className="w-4 h-4" />
             </div>
@@ -139,7 +139,7 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
       <div className="card-taaaac bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           {/* Filtro Stato */}
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold overflow-x-auto max-w-full">
             {[
               { label: 'Tutti', value: 'ALL' },
               { label: 'In Attesa', value: 'IN_ATTESA' },
@@ -150,7 +150,7 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
               <button
                 key={tab.value}
                 onClick={() => setStatusFilter(tab.value)}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`px-3 py-2 min-h-[40px] shrink-0 whitespace-nowrap rounded-lg transition-all cursor-pointer ${
                   statusFilter === tab.value
                     ? 'bg-white text-slate-900 shadow-2xs font-bold'
                     : 'text-slate-600 hover:text-slate-900'
@@ -165,7 +165,7 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
           <select
             value={urgencyFilter}
             onChange={(e) => setUrgencyFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-700"
+            className="px-3 py-2 min-h-[40px] rounded-xl border border-slate-200 text-sm sm:text-xs font-semibold bg-white text-slate-700"
           >
             <option value="ALL">Tutte le Urgenze</option>
             <option value="EMERGENZA">🔴 Solo Emergenze</option>
