@@ -102,7 +102,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
 
 @media print {
   body > *:not(.rapportino-overlay) { display: none !important; }
-  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
   .rapportino-overlay {
     position: static !important; display: block !important; width: 100% !important; height: auto !important;
     padding: 0 !important; background: none !important; backdrop-filter: none !important; overflow: visible !important;
@@ -133,10 +133,12 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   .rd-tabella td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
   .rd-tabella tfoot td { font-size: 13px; font-weight: 800; border-bottom: 0; border-top: 2px solid #0f172a; background: #f1f5f9; }
   .rd-tabella th.rd-num, .rd-tabella td.rd-num { text-align: right; white-space: nowrap; }
-  .rd-firma { margin-top: 6px; }
-  .rd-firma-spazio { height: 30mm; border: 1px solid #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .rd-firma-spazio img { max-height: 28mm; max-width: 100%; object-fit: contain; }
-  .rd-firma-vuota { color: #94a3b8; font-style: italic; }
-  .rd-firma-nome { margin-top: 4px; font-weight: 700; }
+  .rd-firma { margin-top: 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .rd-firma-testo { max-width: 90mm; color: #475569; font-size: 10px; }
+  .rd-firma-cassa { width: 78mm; flex: none; }
+  .rd-firma-spazio { height: 26mm; border: 1px solid #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+  .rd-firma-spazio img { max-height: 24mm; max-width: 100%; object-fit: contain; }
+  .rd-firma-vuota { color: #94a3b8; font-style: italic; font-size: 10px; }
+  .rd-firma-nome { margin-top: 4px; padding-top: 3px; border-top: 1px solid #cbd5e1; font-weight: 700; font-size: 10.5px; text-align: center; }
   .rd-piede { margin-top: 14px; padding-top: 6px; border-top: 1px solid #e2e8f0; font-size: 9px; color: #94a3b8; text-align: center; }
 }
