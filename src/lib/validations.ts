@@ -18,11 +18,12 @@ export const workReportSchema = z.object({
   hoursWorked: z.coerce.number().min(0.25, 'Le ore lavorate devono essere almeno 0.25').max(100),
   hourlyRate: z.coerce.number().min(0, 'La tariffa oraria non può essere negativa').default(45),
   materialsUsed: z.string().optional().default(''),
-  customerSignature: z.string().optional(),
+  customerSignature: z.string().max(400000, 'La firma è troppo grande: cancella e rifai').optional(),
   totalAmount: z.coerce.number().min(0),
   paymentStatus: z.enum(['DA_PAGARE', 'SALDATO']).default('DA_PAGARE'),
   paymentMethod: z.enum(['CONTANTI', 'POS', 'BONIFICO']).optional().or(z.literal('')),
   technicianNotes: z.string().optional(),
+  inviaEmail: z.boolean().optional(),
 });
 
 export type WorkReportInput = z.infer<typeof workReportSchema>;

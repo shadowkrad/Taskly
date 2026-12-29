@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { createWorkReport } from '@/app/actions/interventions';
 import type { ServiceRequestItem } from '@/lib/interventions';
+import { FirmaCanvas } from './FirmaCanvas';
+import { impacchettaFirma, leggiFirma } from '@/lib/firma';
 
 interface WorkReportModalProps {
   intervention: ServiceRequestItem;
@@ -40,9 +42,10 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
   const [paymentMethod, setPaymentMethod] = useState<'CONTANTI' | 'POS' | 'BONIFICO'>(
     (existingReport?.paymentMethod as 'CONTANTI' | 'POS' | 'BONIFICO') || 'POS'
   );
-  const [customerSignature, setCustomerSignature] = useState<string>(
-    existingReport?.customerSignature || ''
-  );
+  const firmaSalvata = leggiFirma(existingReport?.customerSignature);
+  const [nomeFirmatario, setNomeFirmatario] = useState<string>(firmaSalvata.nome);
+  const [firmaImmagine, setFirmaImmagine] = useState<string | null>(null);
+  const [inviaEmail, setInviaEmail] = useState<boolean>(true);
   const [technicianNotes, setTechnicianNotes] = useState<string>(
     existingReport?.technicianNotes || ''
   );
@@ -63,7 +66,8 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
         hoursWorked,
         hourlyRate,
         materialsUsed: materialsUsed ? `${materialsUsed} (Ricambi: €${materialsCost})` : '',
-        customerSignature,
+        customerSignature: impacchettaFirma(nomeFirmatario, firmaImmagine),
+        inviaEmail: !!intervention.email && inviaEmail,
         totalAmount: calculatedTotal,
         paymentStatus,
         paymentMethod,
@@ -260,40 +264,59 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
             </div>
           </div>
 
-          {/* Firma Cliente & Note */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
-                Firma / Conferma Cliente
-              </label>
-              <input
-                type="text"
-                disabled={!!existingReport}
-                value={customerSignature}
-                onChange={(e) => setCustomerSignature(e.target.value)}
-                placeholder="Nome firmatario cliente"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white disabled:bg-slate-100"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Note Tecniche / Certificato
-              </label>
-              <input
-                type="text"
-                disabled={!!existingReport}
-                value={technicianNotes}
-                onChange={(e) => setTechnicianNotes(e.target.value)}
-                placeholder="Es. Pressione impianto 1.5 bar, prova tenuta ok"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white disabled:bg-slate-100"
-              />
-            </div>
+          {/* Firma del cliente */}
+          <div className="space-y-3">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
+              Firma del cliente
+            </label>
+            <input
+              type="text"
+              disabled={!!existingReport}
+              value={nomeFirmatario}
+              onChange={(e) => setNomeFirmatario(e.target.value)}
+              placeholder="Nome di chi firma"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm bg-white disabled:bg-slate-100"
+            />
+            {existingReport ? (
+              firmaSalvata.immagine ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={firmaSalvata.immagine} alt="Firma del cliente" className="w-full max-w-sm h-36 object-contain rounded-xl border border-slate-200 bg-white" />
+              ) : (
+                <p className="text-xs text-slate-500">Nessuna firma disegnata: il rapportino è stato confermato dal tecnico.</p>
+              )
+            ) : (
+              <FirmaCanvas onChange={setFirmaImmagine} />
+            )}
           </div>
 
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Note del tecnico
+            </label>
+            <input
+              type="text"
+              disabled={!!existingReport}
+              value={technicianNotes}
+              onChange={(e) => setTechnicianNotes(e.target.value)}
+              placeholder="Es. Pressione impianto 1.5 bar, prova tenuta ok"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm bg-white disabled:bg-slate-100"
+            />
+          </div>
+
+          {!existingReport && (
+            intervention.email ? (
+              <label className="flex items-start gap-3 min-h-[44px] text-sm text-slate-700">
+                <input type="checkbox" className="w-5 h-5 mt-0.5" checked={inviaEmail} onChange={(e) => setInviaEmail(e.target.checked)} />
+                <span>Manda una copia del rapportino al cliente per email<br /><span className="text-xs text-slate-500">{intervention.email}</span></span>
+              </label>
+            ) : (
+              <p className="text-xs text-slate-500">Il cliente non ha lasciato un&apos;email: il rapportino non verrà inviato.</p>
+            )
+          )}
+
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={handlePrint}
@@ -326,7 +349,7 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
                   ) : (
                     <>
                       <FileCheck className="w-3.5 h-3.5" />
-                      Emetti e Salva Rapportino
+                      Emetti rapportino
                     </>
                   )}
                 </button>
