@@ -48,7 +48,7 @@ export function FirmaCanvas({ onChange, disabled }: FirmaCanvasProps) {
           </span>
         )}
       </button>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="no-stampa mt-2 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setAperto(true)}
