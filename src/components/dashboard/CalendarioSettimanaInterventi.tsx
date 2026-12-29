@@ -5,7 +5,7 @@ import Link from "next/link";
 import { addDays, addWeeks, format, isSameDay, startOfWeek } from "date-fns";
 import { it } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import BlocchiOrario, { BlocchiSovrapposti, BlocchiDelGiorno, useBlocchiVisibili } from "@/components/dashboard/BlocchiOrario";
+import BlocchiOrario, { BlocchiSovrapposti, DettaglioBlocco, useBlocchiVisibili, type Blocco } from "@/components/dashboard/BlocchiOrario";
 
 export interface InterventoCalendario {
   id: string;
@@ -31,6 +31,7 @@ export default function CalendarioSettimanaInterventi({
 }) {
   const [riferimento, setRiferimento] = useState(() => new Date());
   const [blocchi, ricaricaBlocchi] = useBlocchiVisibili();
+  const [bloccoAperto, setBloccoAperto] = useState<Blocco | null>(null);
   const inizioSettimana = useMemo(() => startOfWeek(riferimento, { weekStartsOn: 1 }), [riferimento]);
   const giorni = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(inizioSettimana, i)), [inizioSettimana]);
   const ore = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
@@ -91,7 +92,6 @@ export default function CalendarioSettimanaInterventi({
               <div key={g.toISOString()} className={`p-2 text-center border-l border-slate-200 ${isSameDay(g, adesso) ? "bg-indigo-50" : ""}`}>
                 <div className="text-[11px] font-bold text-slate-500 uppercase">{format(g, "EEE", { locale: it })}</div>
                 <div className={`text-sm font-black ${isSameDay(g, adesso) ? "text-indigo-700" : "text-slate-800"}`}>{format(g, "d")}</div>
-                <BlocchiDelGiorno blocchi={blocchi} giorno={g} />
               </div>
             ))}
           </div>
@@ -111,7 +111,7 @@ export default function CalendarioSettimanaInterventi({
                   {ore.map((h) => (
                     <div key={h} style={{ height: HOUR_HEIGHT }} className="border-b border-slate-100" />
                   ))}
-                  <BlocchiSovrapposti blocchi={blocchi} giorno={g} startHour={START_HOUR} endHour={END_HOUR} hourHeight={HOUR_HEIGHT} />
+                  <BlocchiSovrapposti blocchi={blocchi} giorno={g} startHour={START_HOUR} endHour={END_HOUR} hourHeight={HOUR_HEIGHT} onSelect={setBloccoAperto} />
                   {delGiorno.map((i) => {
                     const d = new Date(i.scheduledAt);
                     const minuti = d.getHours() * 60 + d.getMinutes();
@@ -139,6 +139,9 @@ export default function CalendarioSettimanaInterventi({
           </div>
         </div>
       </div>
+      {bloccoAperto && (
+        <DettaglioBlocco blocco={bloccoAperto} onChiudi={() => setBloccoAperto(null)} onCambiato={ricaricaBlocchi} />
+      )}
     </div>
   );
 }
