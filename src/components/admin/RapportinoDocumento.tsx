@@ -142,16 +142,22 @@ export function RapportinoDocumento({ dati }: { dati: DatiDocumento }) {
       </section>
 
       <section className="rd-firma">
-        <h4>Firma del cliente</h4>
-        <div className="rd-firma-spazio">
-          {dati.firmaImmagine ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={dati.firmaImmagine} alt="Firma del cliente" />
-          ) : (
-            <span className="rd-firma-vuota">Lavoro confermato dal tecnico</span>
-          )}
+        <div className="rd-firma-testo">
+          <h4>Per accettazione</h4>
+          <p>Il cliente conferma che il lavoro descritto è stato eseguito e accetta gli importi indicati.</p>
         </div>
-        <div className="rd-firma-nome">{dati.firmaNome || ' '}</div>
+        <div className="rd-firma-cassa">
+          <h4>Firma del cliente</h4>
+          <div className="rd-firma-spazio">
+            {dati.firmaImmagine ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={dati.firmaImmagine} alt="Firma del cliente" />
+            ) : (
+              <span className="rd-firma-vuota">Lavoro confermato dal tecnico</span>
+            )}
+          </div>
+          <div className="rd-firma-nome">{dati.firmaNome || ' '}</div>
+        </div>
       </section>
 
       <footer className="rd-piede">Documento rilasciato al termine dell&apos;intervento.</footer>
