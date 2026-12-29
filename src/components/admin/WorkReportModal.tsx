@@ -90,8 +90,8 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
+    <div className="rapportino-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+      <div className="rapportino-stampa bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -110,7 +110,7 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="no-stampa p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -306,17 +306,17 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
 
           {!existingReport && (
             intervention.email ? (
-              <label className="flex items-start gap-3 min-h-[44px] text-sm text-slate-700">
+              <label className="no-stampa flex items-start gap-3 min-h-[44px] text-sm text-slate-700">
                 <input type="checkbox" className="w-5 h-5 mt-0.5" checked={inviaEmail} onChange={(e) => setInviaEmail(e.target.checked)} />
                 <span>Manda una copia del rapportino al cliente per email<br /><span className="text-xs text-slate-500">{intervention.email}</span></span>
               </label>
             ) : (
-              <p className="text-xs text-slate-500">Il cliente non ha lasciato un&apos;email: il rapportino non verrà inviato.</p>
+              <p className="no-stampa text-xs text-slate-500">Il cliente non ha lasciato un&apos;email: il rapportino non verrà inviato.</p>
             )
           )}
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="no-stampa pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={handlePrint}
