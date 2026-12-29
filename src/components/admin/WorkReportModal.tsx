@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { createWorkReport } from '@/app/actions/interventions';
 import type { ServiceRequestItem } from '@/lib/interventions';
+import { createPortal } from 'react-dom';
 import { FirmaCanvas } from './FirmaCanvas';
 import { impacchettaFirma, leggiFirma } from '@/lib/firma';
 
@@ -89,7 +90,9 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
     window.print();
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div className="rapportino-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="rapportino-stampa bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
         {/* Header */}
@@ -358,6 +361,7 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
