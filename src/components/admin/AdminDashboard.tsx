@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Wrench,
@@ -19,21 +19,29 @@ import {
 } from 'lucide-react';
 import type { ServiceRequestItem } from '@/lib/interventions';
 import { WorkReportModal } from './WorkReportModal';
-import { StatusModal } from './StatusModal';
+import { StatusModal, type TecnicoOpzione } from './StatusModal';
 import { deleteServiceRequest } from '@/app/actions/interventions';
 import { generaLinkWhatsApp, generaMessaggioInterventoRichiesta } from '@/lib/whatsapp-client';
 
 interface AdminDashboardProps {
   initialInterventions: ServiceRequestItem[];
+  tecnici?: TecnicoOpzione[];
 }
 
-export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
+export function AdminDashboard({ initialInterventions, tecnici = [] }: AdminDashboardProps) {
   const router = useRouter();
   const [interventions, setInterventions] = useState<ServiceRequestItem[]>(initialInterventions);
+
+  // dopo ogni salvataggio la pagina si ricarica: riallinea l'elenco ai dati nuovi
+  useEffect(() => {
+    setInterventions(initialInterventions);
+  }, [initialInterventions]);
   const [selectedForReport, setSelectedForReport] = useState<ServiceRequestItem | null>(null);
   const [selectedForStatus, setSelectedForStatus] = useState<ServiceRequestItem | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [urgencyFilter, setUrgencyFilter] = useState<string>('ALL');
+  const [tecnicoFilter, setTecnicoFilter] = useState<string>('ALL');
+  const nomeTecnico = (id?: string | null) => tecnici.find((t) => t.id === id)?.nome || null;
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Metriche
@@ -55,6 +63,8 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
   const filteredInterventions = interventions.filter((item) => {
     if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
     if (urgencyFilter !== 'ALL' && item.urgency !== urgencyFilter) return false;
+    if (tecnicoFilter === 'NESSUNO' && item.tecnicoId) return false;
+    if (tecnicoFilter !== 'ALL' && tecnicoFilter !== 'NESSUNO' && item.tecnicoId !== tecnicoFilter) return false;
     if (searchQuery.trim() !== '') {
       const q = searchQuery.toLowerCase();
       const matchName = item.customerName.toLowerCase().includes(q);
@@ -172,6 +182,21 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
             <option value="URGENTE">🟡 Solo Urgenti</option>
             <option value="ORDINARIO">🟢 Solo Ordinari</option>
           </select>
+
+          {/* Filtro Tecnico */}
+          {tecnici.length > 0 && (
+            <select
+              value={tecnicoFilter}
+              onChange={(e) => setTecnicoFilter(e.target.value)}
+              className="px-3 py-2 min-h-[40px] rounded-xl border border-slate-200 text-sm sm:text-xs font-semibold bg-white text-slate-700"
+            >
+              <option value="ALL">Tutti i tecnici</option>
+              <option value="NESSUNO">Senza tecnico</option>
+              {tecnici.map((t) => (
+                <option key={t.id} value={t.id}>{t.nome}</option>
+              ))}
+            </select>
+          )}
         </div>
 
         {/* Ricerca Rapida */}
@@ -262,6 +287,16 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
                         {item.description}
                       </p>
                     </div>
+
+                    {tecnici.length > 0 && (
+                      <p className="text-xs font-semibold">
+                        {nomeTecnico(item.tecnicoId) ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">👷 {nomeTecnico(item.tecnicoId)}</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">Tecnico da assegnare</span>
+                        )}
+                      </p>
+                    )}
 
                     {/* Recapiti e Data */}
                     <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
@@ -398,6 +433,7 @@ export function AdminDashboard({ initialInterventions }: AdminDashboardProps) {
       {/* Modal Cambio Stato / Data Appuntamento */}
       {selectedForStatus && (
         <StatusModal
+          tecnici={tecnici}
           intervention={selectedForStatus}
           onClose={() => setSelectedForStatus(null)}
           onSuccess={() => {

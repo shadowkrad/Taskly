@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Users, Phone, MapPin, Truck, Plus, Pencil, Trash2, X } from "lucide-react";
 
-type Tecnico = { id: string; nome: string; ruolo: string | null; telefono: string | null; mezzo: string | null; zona: string | null; stato: string };
+type Tecnico = { lavoriAperti?: number; id: string; nome: string; ruolo: string | null; telefono: string | null; mezzo: string | null; zona: string | null; stato: string };
 const vuoto = { id: "", nome: "", ruolo: "", telefono: "", mezzo: "", zona: "", stato: "DISPONIBILE" };
 const STATI: Record<string, { testo: string; classe: string }> = {
   DISPONIBILE: { testo: "Disponibile", classe: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -84,6 +84,7 @@ export default function TecniciPage() {
                   {t.telefono && <a href={`tel:${t.telefono}`} className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-slate-400" />{t.telefono}</a>}
                   {t.zona && <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-slate-400" />{t.zona}</p>}
                   {t.mezzo && <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 text-slate-400" />{t.mezzo}</p>}
+                  <p className="flex items-center gap-2 font-semibold text-slate-700">🔧 {t.lavoriAperti ? `${t.lavoriAperti} lavori aperti` : "Nessun lavoro aperto"}</p>
                 </div>
                 <div className="flex gap-2 pt-1">
                   <button type="button" onClick={() => { setErrore(null); setForm({ id: t.id, nome: t.nome, ruolo: t.ruolo || "", telefono: t.telefono || "", mezzo: t.mezzo || "", zona: t.zona || "", stato: t.stato }); }} className="flex-1 min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 flex items-center justify-center gap-1.5 hover:bg-slate-50">

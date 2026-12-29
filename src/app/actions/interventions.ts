@@ -167,6 +167,7 @@ export async function updateServiceRequestStatus(
         estimatedCost: data.estimatedCost !== undefined ? data.estimatedCost : undefined,
         finalCost: data.finalCost !== undefined ? data.finalCost : undefined,
         notes: data.notes !== undefined ? data.notes : undefined,
+        tecnicoId: data.tecnicoId !== undefined ? (data.tecnicoId || null) : undefined,
       },
     });
 

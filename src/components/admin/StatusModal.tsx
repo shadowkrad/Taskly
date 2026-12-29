@@ -5,13 +5,16 @@ import { X, Calendar, Edit3, Loader2, CheckCircle2 } from 'lucide-react';
 import { updateServiceRequestStatus } from '@/app/actions/interventions';
 import type { ServiceRequestItem } from '@/lib/interventions';
 
+export interface TecnicoOpzione { id: string; nome: string; stato?: string }
+
 interface StatusModalProps {
   intervention: ServiceRequestItem;
+  tecnici?: TecnicoOpzione[];
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function StatusModal({ intervention, onClose, onSuccess }: StatusModalProps) {
+export function StatusModal({ intervention, tecnici = [], onClose, onSuccess }: StatusModalProps) {
   const [isPending, startTransition] = useTransition();
   const [status, setStatus] = useState<string>(intervention.status);
   const [scheduledAt, setScheduledAt] = useState<string>(
@@ -21,6 +24,7 @@ export function StatusModal({ intervention, onClose, onSuccess }: StatusModalPro
   );
   const [estimatedCost, setEstimatedCost] = useState<number>(intervention.estimatedCost || 0);
   const [notes, setNotes] = useState<string>(intervention.notes || '');
+  const [tecnicoId, setTecnicoId] = useState<string>(intervention.tecnicoId || '');
   const [message, setMessage] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -32,6 +36,7 @@ export function StatusModal({ intervention, onClose, onSuccess }: StatusModalPro
         scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
         estimatedCost: estimatedCost > 0 ? estimatedCost : null,
         notes: notes || null,
+        tecnicoId: tecnicoId || null,
       });
 
       if (res.success) {
@@ -51,7 +56,7 @@ export function StatusModal({ intervention, onClose, onSuccess }: StatusModalPro
         <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Edit3 className="w-4 h-4 text-indigo-400" />
-            <h3 className="font-bold text-sm">Aggiorna Stato & Appuntamento</h3>
+            <h3 className="font-bold text-sm">Stato, data e tecnico</h3>
           </div>
           <button
             type="button"
@@ -72,25 +77,44 @@ export function StatusModal({ intervention, onClose, onSuccess }: StatusModalPro
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Stato Intervento
+              Stato del lavoro
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white"
             >
-              <option value="IN_ATTESA">In Attesa di Pianificazione</option>
-              <option value="PIANIFICATO">Pianificato (Appuntamento fissato)</option>
-              <option value="IN_CORSO">In Corso (Tecnico sul posto)</option>
+              <option value="IN_ATTESA">Da pianificare</option>
+              <option value="PIANIFICATO">Pianificato (data fissata)</option>
+              <option value="IN_CORSO">In corso (tecnico sul posto)</option>
               <option value="COMPLETATO">Completato</option>
               <option value="ANNULLATO">Annullato</option>
             </select>
           </div>
 
           <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Tecnico assegnato
+            </label>
+            <select
+              value={tecnicoId}
+              onChange={(e) => setTecnicoId(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm bg-white"
+            >
+              <option value="">Nessuno (da assegnare)</option>
+              {tecnici.map((t) => (
+                <option key={t.id} value={t.id}>{t.nome}</option>
+              ))}
+            </select>
+            {tecnici.length === 0 && (
+              <p className="text-[11px] text-slate-500 mt-1">Aggiungi i tuoi tecnici dalla pagina «Tecnici» per poterli assegnare.</p>
+            )}
+          </div>
+
+          <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-              Data & Ora Appuntamento
+              Data e ora
             </label>
             <input
               type="datetime-local"
@@ -102,7 +126,7 @@ export function StatusModal({ intervention, onClose, onSuccess }: StatusModalPro
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Preventivo Stimato (€)
+              Preventivo (€)
             </label>
             <input
               type="number"
@@ -116,7 +140,7 @@ export function StatusModal({ intervention, onClose, onSuccess }: StatusModalPro
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Note Tecniche Interne
+              Note interne
             </label>
             <textarea
               rows={2}
@@ -141,7 +165,7 @@ export function StatusModal({ intervention, onClose, onSuccess }: StatusModalPro
               className="btn-taaaac px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs disabled:opacity-50"
             >
               {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-              Salva Modifiche
+              Salva
             </button>
           </div>
         </form>

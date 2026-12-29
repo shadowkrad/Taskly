@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { puoOperare } from "@/lib/accesso";
 import React from "react";
 import { getServiceRequests } from "@/lib/interventions";
+import { elencoTecnici } from "@/lib/tecnici";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { Wrench } from "lucide-react";
 
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function InterventiPage() {
   if (!(await puoOperare())) redirect("/login");
   const interventions = await getServiceRequests();
+  const tecnici = await elencoTecnici().catch(() => []);
 
   const safeInterventions = interventions.map((item) => ({
     ...item,
@@ -35,7 +37,7 @@ export default async function InterventiPage() {
         </p>
       </div>
 
-      <AdminDashboard initialInterventions={safeInterventions} />
+      <AdminDashboard initialInterventions={safeInterventions} tecnici={tecnici.map((t) => ({ id: t.id, nome: t.nome }))} />
     </div>
   );
 }
