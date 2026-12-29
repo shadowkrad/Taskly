@@ -95,7 +95,11 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   min-height: 1.25em;
 }
 
-/* Stampa del rapportino: si stampa solo la scheda del rapportino, non tutta la videata (e niente pagine bianche) */
+/* Rapportino su carta: foglio dedicato (A4, una pagina). Sullo schermo resta nascosto. */
+.rapportino-documento { display: none; }
+
+@page { size: A4; margin: 14mm; }
+
 @media print {
   body > *:not(.rapportino-overlay) { display: none !important; }
   html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
@@ -103,11 +107,36 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
     position: static !important; display: block !important; width: 100% !important; height: auto !important;
     padding: 0 !important; background: none !important; backdrop-filter: none !important; overflow: visible !important;
   }
-  .rapportino-stampa {
-    width: 100% !important; max-width: none !important; margin: 0 !important; border: 0 !important;
-    box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; break-inside: avoid;
-  }
-  .rapportino-stampa, .rapportino-stampa * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rapportino-stampa { display: none !important; }
   .no-stampa { display: none !important; }
-  .rapportino-stampa input, .rapportino-stampa select { border-color: #cbd5e1 !important; background: #fff !important; -webkit-appearance: none; appearance: none; }
+
+  .rapportino-documento {
+    display: block !important; color: #0f172a; font-size: 11px; line-height: 1.45;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; page-break-inside: avoid;
+  }
+  .rapportino-documento p { margin: 0 0 2px; }
+  .rapportino-documento h4 { margin: 0 0 4px; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .rd-testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 10px; border-bottom: 2px solid #0f172a; margin-bottom: 14px; }
+  .rd-marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .rd-logo { height: 42px; width: auto; max-width: 120px; object-fit: contain; }
+  .rd-nome { font-size: 17px; font-weight: 800; }
+  .rd-contatti { font-size: 9.5px; color: #475569; margin-top: 2px; }
+  .rd-titolo { text-align: right; }
+  .rd-titolo-grande { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .rd-titolo-piccolo { font-size: 10.5px; color: #475569; margin-top: 3px; }
+  .rd-coppia { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .rd-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 11px; }
+  .rd-forte { font-weight: 700; font-size: 12px; }
+  .rd-tabella { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .rd-tabella th { text-align: left; background: #0f172a; color: #fff; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; padding: 6px 8px; }
+  .rd-tabella td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .rd-tabella tfoot td { font-size: 13px; font-weight: 800; border-bottom: 0; border-top: 2px solid #0f172a; background: #f1f5f9; }
+  .rd-tabella th.rd-num, .rd-tabella td.rd-num { text-align: right; white-space: nowrap; }
+  .rd-firma { margin-top: 6px; }
+  .rd-firma-spazio { height: 30mm; border: 1px solid #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .rd-firma-spazio img { max-height: 28mm; max-width: 100%; object-fit: contain; }
+  .rd-firma-vuota { color: #94a3b8; font-style: italic; }
+  .rd-firma-nome { margin-top: 4px; font-weight: 700; }
+  .rd-piede { margin-top: 14px; padding-top: 6px; border-top: 1px solid #e2e8f0; font-size: 9px; color: #94a3b8; text-align: center; }
 }

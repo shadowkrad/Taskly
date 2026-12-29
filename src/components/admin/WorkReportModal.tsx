@@ -17,6 +17,7 @@ import { createWorkReport } from '@/app/actions/interventions';
 import type { ServiceRequestItem } from '@/lib/interventions';
 import { createPortal } from 'react-dom';
 import { FirmaCanvas } from './FirmaCanvas';
+import { RapportinoDocumento } from './RapportinoDocumento';
 import { impacchettaFirma, leggiFirma } from '@/lib/firma';
 
 interface WorkReportModalProps {
@@ -361,6 +362,24 @@ export function WorkReportModal({ intervention, onClose, onSuccess }: WorkReport
           </div>
         </form>
       </div>
+      <RapportinoDocumento
+        dati={{
+          ticket: intervention.id.slice(-8).toUpperCase(),
+          data: existingReport ? new Date(existingReport.createdAt) : new Date(),
+          cliente: { nome: intervention.customerName, telefono: intervention.phone, email: intervention.email, indirizzo: intervention.address },
+          intervento: { tipo: intervention.serviceType, descrizione: intervention.description },
+          ore: existingReport ? existingReport.hoursWorked : hoursWorked,
+          tariffa: existingReport ? existingReport.hourlyRate : hourlyRate,
+          materiali: (existingReport ? existingReport.materialsUsed || '' : materialsUsed).replace(/\s*\(Ricambi: €[\d.,]+\)\s*$/, ''),
+          costoRicambi: materialsCost,
+          totale: existingReport ? existingReport.totalAmount : calculatedTotal,
+          pagato: (existingReport ? existingReport.paymentStatus : paymentStatus) === 'SALDATO',
+          modalita: existingReport ? existingReport.paymentMethod : paymentMethod,
+          note: existingReport ? existingReport.technicianNotes || '' : technicianNotes,
+          firmaNome: nomeFirmatario,
+          firmaImmagine: existingReport ? firmaSalvata.immagine : firmaImmagine,
+        }}
+      />
     </div>,
     document.body
   );
